@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Speed Drive — Dexi Games</title>
   <style>
     * {
@@ -10,12 +10,14 @@
       margin: 0;
       padding: 0;
       user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
     }
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #141821;
+      background: #0d0f14;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       color: #fff;
     }
@@ -32,13 +34,13 @@
       position: fixed;
       inset: 0;
       z-index: 30;
-      background: radial-gradient(circle at center, rgba(28, 34, 48, 0.85) 0%, rgba(9, 11, 16, 0.94) 100%);
+      background: radial-gradient(circle at center, rgba(28, 34, 48, 0.88) 0%, rgba(9, 11, 16, 0.96) 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
     }
     #splash-screen.hidden {
       opacity: 0;
@@ -97,7 +99,6 @@
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.18s ease;
     }
     .car-btn:hover {
       background: rgba(255, 255, 255, 0.2);
@@ -106,7 +107,6 @@
       background: linear-gradient(135deg, #ff6b00, #ff2a00);
       border-color: #ffd166;
       box-shadow: 0 0 20px rgba(255, 87, 34, 0.65);
-      transform: translateY(-2px);
     }
     #start-btn {
       z-index: 2;
@@ -131,7 +131,7 @@
       color: #cbd5e1;
     }
 
-    /* Интерфейс во время игры */
+    /* Интерфейс */
     #hud {
       position: fixed;
       inset: 0;
@@ -148,8 +148,7 @@
       border-radius: 18px;
       overflow: hidden;
       border: 3px solid rgba(255, 255, 255, 0.35);
-      background: rgba(15, 20, 28, 0.85);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      background: rgba(15, 20, 28, 0.88);
     }
     #minimap {
       width: 100%;
@@ -167,7 +166,7 @@
       pointer-events: auto;
     }
     .hud-card {
-      background: rgba(15, 20, 28, 0.78);
+      background: rgba(15, 20, 28, 0.8);
       border: 1px solid rgba(255, 255, 255, 0.18);
       padding: 10px 16px;
       border-radius: 12px;
@@ -202,17 +201,61 @@
       font-size: 13px;
       cursor: pointer;
     }
-    #bottom-hint {
+
+    /* Сенсорное управление */
+    #touch-controls {
       position: absolute;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(15, 20, 28, 0.65);
-      padding: 8px 18px;
-      border-radius: 10px;
-      font-size: 13px;
-      color: #e2e8f0;
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      inset: 0;
+      pointer-events: none;
+    }
+    .ctrl-group-left {
+      position: absolute;
+      bottom: 22px;
+      left: 22px;
+      display: flex;
+      gap: 14px;
+      pointer-events: auto;
+    }
+    .ctrl-group-right {
+      position: absolute;
+      bottom: 22px;
+      right: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+      pointer-events: auto;
+    }
+    .pedals-row {
+      display: flex;
+      gap: 14px;
+    }
+    .ctrl-btn {
+      width: 66px;
+      height: 66px;
+      border-radius: 16px;
+      background: rgba(20, 26, 36, 0.65);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .ctrl-btn:active, .ctrl-btn.pressed {
+      background: rgba(255, 255, 255, 0.3);
+      border-color: #fff;
+    }
+    #btn-nitro {
+      width: 146px;
+      height: 48px;
+      font-size: 15px;
+      letter-spacing: 1px;
+      background: rgba(0, 176, 255, 0.35);
+      border-color: #00e5ff;
+      color: #e0f7fa;
     }
   </style>
 </head>
@@ -241,7 +284,7 @@
     </div>
 
     <button id="start-btn">СТАРТ</button>
-    <div class="controls-hint">W A S D или Стрелки — вождение • Shift или Пробел — Нитро • C — сменить камеру</div>
+    <div class="controls-hint">ПК: W A S D или Стрелки — вождение • Shift / Пробел — Нитро</div>
   </div>
 
   <!-- Интерфейс -->
@@ -258,70 +301,51 @@
       <button id="garage-btn">Сменить авто</button>
     </div>
 
-    <div id="bottom-hint">W A S D / Стрелки — газ и руль • Shift / Пробел — Нитро • C — вид камеры</div>
+    <div id="touch-controls">
+      <div class="ctrl-group-left">
+        <div class="ctrl-btn" id="btn-left">◀</div>
+        <div class="ctrl-btn" id="btn-right">▶</div>
+      </div>
+      <div class="ctrl-group-right">
+        <div class="ctrl-btn" id="btn-nitro">NITRO</div>
+        <div class="pedals-row">
+          <div class="ctrl-btn" id="btn-brake">▼</div>
+          <div class="ctrl-btn" id="btn-gas">▲</div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
     (function () {
       const CARS = {
-        lambo:    { name: 'Lamborghini',    color: [1.0, 0.82, 0.0],   maxSpeed: 94,  accel: 50, turnSpeed: 2.5, w: 2.1,  h: 0.62, l: 4.5, ch: 0.44, cl: 2.0 },
-        bugatti:  { name: 'Bugatti',        color: [0.05, 0.35, 1.0],  maxSpeed: 102, accel: 54, turnSpeed: 2.4, w: 2.15, h: 0.66, l: 4.6, ch: 0.46, cl: 2.1 },
-        tesla:    { name: 'Tesla',          color: [0.9, 0.18, 0.24],  maxSpeed: 84,  accel: 58, turnSpeed: 2.6, w: 2.05, h: 0.76, l: 4.6, ch: 0.54, cl: 2.5 },
-        sportage: { name: 'Kia Sportage 3', color: [0.44, 0.27, 0.14], maxSpeed: 74,  accel: 42, turnSpeed: 2.3, w: 2.15, h: 0.96, l: 4.5, ch: 0.66, cl: 2.9 },
-        lada:     { name: 'Lada',           color: [0.94, 0.96, 0.94], maxSpeed: 64,  accel: 36, turnSpeed: 2.5, w: 1.85, h: 0.80, l: 4.2, ch: 0.60, cl: 2.4 }
+        lambo:    { name: 'Lamborghini',    color: '#ffd000', side: '#ca8a04', roof: '#18181b', maxSpeed: 94,  accel: 50, turn: 2.6, w: 2.1,  h: 1.15, l: 4.5 },
+        bugatti:  { name: 'Bugatti',        color: '#2563eb', side: '#1d4ed8', roof: '#0f172a', maxSpeed: 102, accel: 54, turn: 2.5, w: 2.15, h: 1.20, l: 4.6 },
+        tesla:    { name: 'Tesla',          color: '#ef4444', side: '#b91c1c', roof: '#1e293b', maxSpeed: 84,  accel: 58, turn: 2.7, w: 2.05, h: 1.35, l: 4.6 },
+        sportage: { name: 'Kia Sportage 3', color: '#784b2a', side: '#54331b', roof: '#3b2312', maxSpeed: 74,  accel: 42, turn: 2.4, w: 2.15, h: 1.65, l: 4.5 },
+        lada:     { name: 'Lada',           color: '#f8fafc', side: '#cbd5e1', roof: '#94a3b8', maxSpeed: 64,  accel: 36, turn: 2.5, w: 1.85, h: 1.45, l: 4.2 }
       };
 
       let selectedCarKey = 'lambo';
       let gameStarted = false;
-      let cameraMode = 0; // 0 = сзади, 1 = с капота, 2 = сверху
 
-      // Звук
+      const canvas = document.getElementById('game-canvas');
+      const ctx = canvas.getContext('2d');
+      const miniCanvas = document.getElementById('minimap');
+      const mCtx = miniCanvas.getContext('2d');
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      // Звук запуска и мотора
       let audioCtx = null;
       let engineOsc = null;
-      let engineGain = null;
 
       function initAudio() {
         try {
           if (!audioCtx) {
             const Ctx = window.AudioContext || window.webkitAudioContext;
-            audioCtx = new Ctx();
-          }
-          if (audioCtx.state === 'suspended') {
-            audioCtx.resume();
-          }
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(65, audioCtx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.35);
-          osc.frequency.exponentialRampToValueAtTime(110, audioCtx.currentTime + 0.75);
-          gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.8);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + 0.82);
-
-          if (!engineOsc) {
-            engineOsc = audioCtx.createOscillator();
-            engineGain = audioCtx.createGain();
-            engineOsc.type = 'triangle';
-            engineOsc.frequency.value = 48;
-            engineGain.gain.value = 0.035;
-            engineOsc.connect(engineGain);
-            engineGain.connect(audioCtx.destination);
-            engineOsc.start();
-          }
-        } catch (e) {}
-      }
-
-      // WebGL
-      const canvas = document.getElementById('game-canvas');
-      const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-
-      function resizeCanvas() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-        if (gl) {
-          gl.viewport(0, 0, canvas.width, canvas.height);
-        }
