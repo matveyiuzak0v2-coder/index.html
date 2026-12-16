@@ -127,6 +127,14 @@
     #start-btn:active {
       transform: scale(0.96);
     }
+    #error-msg {
+      margin-top: 14px;
+      color: #ff5252;
+      font-size: 13px;
+      z-index: 2;
+      text-align: center;
+      padding: 0 16px;
+    }
 
     /* HUD */
     #hud {
@@ -156,7 +164,152 @@
     #top-right-panel {
       position: absolute;
       top: 14px;
-     <div id="nitro-bar-wrap"><div id="nitro-bar"></div></div>
+      right: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .hud-card {
+      background: rgba(15, 20, 28, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(6px);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    #speed-val {
+      font-size: 24px;
+      font-weight: 900;
+      color: #00e676;
+    }
+    #nitro-bar-wrap {
+      width: 130px;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    #nitro-bar {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #00b0ff, #00e5ff);
+      transition: width 0.08s linear;
+    }
+    #garage-btn {
+      background: rgba(255, 159, 28, 0.9);
+      color: #111;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Сенсорное управление */
+    #touch-controls {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .ctrl-group-left {
+      position: absolute;
+      bottom: 22px;
+      left: 22px;
+      display: flex;
+      gap: 14px;
+      pointer-events: auto;
+    }
+    .ctrl-group-right {
+      position: absolute;
+      bottom: 22px;
+      right: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+      pointer-events: auto;
+    }
+    .pedals-row {
+      display: flex;
+      gap: 14px;
+    }
+    .ctrl-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      background: rgba(20, 26, 36, 0.68);
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      font-size: 24px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .ctrl-btn:active, .ctrl-btn.pressed {
+      background: rgba(255, 255, 255, 0.28);
+      border-color: #fff;
+      transform: scale(0.95);
+    }
+    #btn-nitro {
+      width: 150px;
+      height: 50px;
+      font-size: 16px;
+      letter-spacing: 1px;
+      background: rgba(0, 176, 255, 0.35);
+      border-color: #00e5ff;
+      color: #e0f7fa;
+    }
+    #btn-nitro.pressed {
+      background: rgba(0, 229, 255, 0.75);
+      color: #00151f;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Заставка -->
+  <div id="splash-screen">
+    <svg class="tire-tracks" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+      <path d="M -50 950 Q 300 500 220 -50" stroke="#000" stroke-width="46" stroke-dasharray="22 14" fill="none" />
+      <path d="M 40 980 Q 390 530 310 -50" stroke="#000" stroke-width="46" stroke-dasharray="22 14" fill="none" />
+      <path d="M 760 1050 Q 650 520 980 -40" stroke="#000" stroke-width="42" stroke-dasharray="18 12" fill="none" />
+      <path d="M 840 1050 Q 730 520 1060 -40" stroke="#000" stroke-width="42" stroke-dasharray="18 12" fill="none" />
+    </svg>
+
+    <div class="studio-badge">DEXI GAMES PRESENTS</div>
+    <div class="game-title">SPEED DRIVE</div>
+
+    <div class="car-selector" id="car-selector">
+      <button class="car-btn active" data-car="lambo">Lamborghini</button>
+      <button class="car-btn" data-car="bugatti">Bugatti</button>
+      <button class="car-btn" data-car="tesla">Tesla</button>
+      <button class="car-btn" data-car="sportage">Kia Sportage 3</button>
+      <button class="car-btn" data-car="lada">Lada</button>
+    </div>
+
+    <button id="start-btn">СТАРТ</button>
+    <div id="error-msg"></div>
+  </div>
+
+  <!-- Игровой интерфейс -->
+  <div id="hud">
+    <div id="minimap-wrap">
+      <canvas id="minimap" width="136" height="136"></canvas>
+    </div>
+
+    <div id="top-right-panel">
+      <div class="hud-card">
+        <div><span id="speed-val">0</span> км/ч</div>
+        <div id="nitro-bar-wrap"><div id="nitro-bar"></div></div>
       </div>
       <button id="garage-btn">Сменить авто</button>
     </div>
@@ -178,149 +331,48 @@
 
   <script src="https://cloudflare.com"></script>
   <script>
-    // Характеристики 5 машин
-    const CARS = {
-      lambo: {
-        name: 'Lamborghini',
-        color: 0xffd000,
-        accent: 0x111111,
-        maxSpeed: 88,
-        accel: 46,
-        turnSpeed: 2.5,
-        bodyW: 2.1,
-        bodyH: 0.65,
-        bodyL: 4.5,
-        cabinH: 0.45,
-        cabinL: 2.1
-      },
-      bugatti: {
-        name: 'Bugatti',
-        color: 0x0055ff,
-        accent: 0x0a1128,
-        maxSpeed: 96,
-        accel: 50,
-        turnSpeed: 2.4,
-        bodyW: 2.15,
-        bodyH: 0.68,
-        bodyL: 4.6,
-        cabinH: 0.48,
-        cabinL: 2.2
-      },
-      tesla: {
-        name: 'Tesla',
-        color: 0xe63946,
-        accent: 0x1d1d1d,
-        maxSpeed: 78,
-        accel: 54,
-        turnSpeed: 2.6,
-        bodyW: 2.05,
-        bodyH: 0.78,
-        bodyL: 4.6,
-        cabinH: 0.56,
-        cabinL: 2.5
-      },
-      sportage: {
-        name: 'Kia Sportage 3',
-        color: 0x6b4423, // Коричневый
-        accent: 0x222222,
-        maxSpeed: 68,
-        accel: 38,
-        turnSpeed: 2.3,
-        bodyW: 2.15,
-        bodyH: 0.98,
-        bodyL: 4.5,
-        cabinH: 0.68,
-        cabinL: 2.9
-      },
-      lada: {
-        name: 'Lada',
-        color: 0xf1faee,
-        accent: 0x333333,
-        maxSpeed: 58,
-        accel: 32,
-        turnSpeed: 2.5,
-        bodyW: 1.85,
-         <div id="nitro-bar-wrap"><div id="nitro-bar"></div></div>
-      </div>
-      <button id="garage-btn">Сменить авто</button>
-    </div>
-
-    <div id="touch-controls">
-      <div class="ctrl-group-left">
-        <div class="ctrl-btn" id="btn-left">◀</div>
-        <div class="ctrl-btn" id="btn-right">▶</div>
-      </div>
-      <div class="ctrl-group-right">
-        <div class="ctrl-btn" id="btn-nitro">NITRO</div>
-        <div class="pedals-row">
-          <div class="ctrl-btn" id="btn-brake">▼</div>
-          <div class="ctrl-btn" id="btn-gas">▲</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script src="https://cloudflare.com"></script>
-  <script>
-    // Характеристики 5 машин
-    const CARS = {
-      lambo: {
-        name: 'Lamborghini',
-        color: 0xffd000,
-        accent: 0x111111,
-        maxSpeed: 88,
-        accel: 46,
-        turnSpeed: 2.5,
-        bodyW: 2.1,
-        bodyH: 0.65,
-        bodyL: 4.5,
-        cabinH: 0.45,
-        cabinL: 2.1
-      },
-      bugatti: {
-        name: 'Bugatti',
-        color: 0x0055ff,
-        accent: 0x0a1128,
-        maxSpeed: 96,
-        accel: 50,
-        turnSpeed: 2.4,
-        bodyW: 2.15,
-        bodyH: 0.68,
-        bodyL: 4.6,
-        cabinH: 0.48,
-        cabinL: 2.2
-      },
-      tesla: {
-        name: 'Tesla',
-        color: 0xe63946,
-        accent: 0x1d1d1d,
-        maxSpeed: 78,
-        accel: 54,
-        turnSpeed: 2.6,
-        bodyW: 2.05,
-        bodyH: 0.78,
-        bodyL: 4.6,
-        cabinH: 0.56,
-        cabinL: 2.5
-      },
-      sportage: {
-        name: 'Kia Sportage 3',
-        color: 0x6b4423, // Коричневый
-        accent: 0x222222,
-        maxSpeed: 68,
-        accel: 38,
-        turnSpeed: 2.3,
-        bodyW: 2.15,
-        bodyH: 0.98,
-        bodyL: 4.5,
-        cabinH: 0.68,
-        cabinL: 2.9
-      },
-      lada: {
-        name: 'Lada',
-        color: 0xf1faee,
-        accent: 0x333333,
-        maxSpeed: 58,
-        accel: 32,
-        turnSpeed: 2.5,
-        bodyW: 1.85,
+    if (typeof THREE === 'undefined') {
+      document.getElementById('error-msg').textContent =
+        'Ошибка: не загрузился 3D-движок Three.js. Проверьте подключение к интернету.';
+    } else {
+      const CARS = {
+        lambo: {
+          name: 'Lamborghini',
+          color: 0xffd000,
+          maxSpeed: 88,
+          accel: 46,
+          turnSpeed: 2.5,
+          bodyW: 2.1,
+          bodyH: 0.65,
+          bodyL: 4.5,
+          cabinH: 0.45,
+          cabinL: 2.1
+        },
+        bugatti: {
+          name: 'Bugatti',
+          color: 0x0055ff,
+          maxSpeed: 96,
+          accel: 50,
+          turnSpeed: 2.4,
+          bodyW: 2.15,
+          bodyH: 0.68,
+          bodyL: 4.6,
+          cabinH: 0.48,
+          cabinL: 2.2
+        },
+        tesla: {
+          name: 'Tesla',
+          color: 0xe63946,
+          maxSpeed: 78,
+          accel: 54,
+          turnSpeed: 2.6,
+          bodyW: 2.05,
+          bodyH: 0.78,
+          bodyL: 4.6,
+          cabinH: 0.56,
+          cabinL: 2.5
+        },
+        sportage: {
+          name: 'Kia Sportage 3',
+          color: 0x6b4423,
+          maxSpeed: 68,
