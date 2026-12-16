@@ -9,15 +9,17 @@
     html, body { width: 100%; height: 100%; overflow: hidden; background: #07060c; font-family: Arial, sans-serif; color: #fff; }
     #game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 
+    /* Экран 1: Кнопка PLAY */
     #play-gate {
       position: fixed; inset: 0; z-index: 50;
       background: radial-gradient(circle at center, #1b102b 0%, #07060c 100%);
-      display: flex; align-items: center; justify-content: center;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px; text-align: center;
     }
     #play-gate.hidden { display: none; }
     #play-btn {
       background: linear-gradient(135deg, #ff2a85, #ff8a00);
-      color: #fff; border: 3px solid rgba(255, 255, 255, 0.8);
+      color: #fff; border: 3px solid rgba(255, 255, 255, 0.85);
       padding: 22px 74px; font-size: 32px; font-weight: 900; letter-spacing: 6px;
       border-radius: 50px; cursor: pointer;
       box-shadow: 0 0 35px rgba(255, 42, 133, 0.75);
@@ -25,7 +27,15 @@
     }
     #play-btn:hover { transform: scale(1.06); }
     #play-btn:active { transform: scale(0.96); }
+    .play-subtext {
+      margin-top: 18px;
+      font-size: 16px;
+      color: #e2e8f0;
+      letter-spacing: 1px;
+      opacity: 0.9;
+    }
 
+    /* Экран 2: Заставка Dexi Games в стиле GTA 6 */
     #intro-screen {
       position: fixed; inset: 0; z-index: 40;
       background: linear-gradient(180deg, #120724 0%, #3b0d47 45%, #c4366f 78%, #ff944d 100%);
@@ -58,6 +68,7 @@
     }
     .dexi-sub { margin-top: 8px; font-size: 15px; letter-spacing: 8px; font-weight: 800; color: #00f5d4; text-transform: uppercase; }
 
+    /* Экран 3: Меню Speed Drive */
     #splash-screen {
       position: fixed; inset: 0; z-index: 30;
       background: radial-gradient(circle at center, rgba(28, 16, 48, 0.86) 0%, rgba(9, 8, 18, 0.95) 100%);
@@ -82,6 +93,7 @@
     }
     .controls-hint { z-index: 2; margin-top: 16px; font-size: 13px; color: #e2e8f0; }
 
+    /* HUD */
     #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; display: none; }
     #minimap-wrap {
       position: absolute; top: 14px; left: 14px; width: 140px; height: 140px; border-radius: 18px;
@@ -109,10 +121,13 @@
 <body>
   <canvas id="game-canvas"></canvas>
 
+  <!-- 1. Начальный экран с кнопкой PLAY -->
   <div id="play-gate">
-    <button id="play-btn">PLAY</button>
+    <button id="play-btn" onclick="startGameIntro()">PLAY</button>
+    <div class="play-subtext">нажмите на кнопку чтобы играть</div>
   </div>
 
+  <!-- 2. Заставка Dexi Games в стиле GTA 6 -->
   <div id="intro-screen">
     <div class="vice-sun"></div>
     <svg class="vice-palms" viewBox="0 0 1200 400" preserveAspectRatio="none">
@@ -138,6 +153,7 @@
     </div>
   </div>
 
+  <!-- 3. Главное меню выбора машин -->
   <div id="splash-screen">
     <svg class="tire-tracks" viewBox="0 0 1000 1000" preserveAspectRatio="none">
       <path d="M -50 950 Q 300 500 220 -50" stroke="#000" stroke-width="46" stroke-dasharray="22 14" fill="none" />
@@ -153,18 +169,3 @@
       <button class="car-btn" data-car="tesla">Tesla</button>
       <button class="car-btn" data-car="sportage">Kia Sportage 3</button>
       <button class="car-btn" data-car="lada">Lada</button>
-    </div>
-    <button id="start-btn">СТАРТ</button>
-    <div class="controls-hint">ПК: W A S D или Стрелки — вождение • Shift / Пробел — Нитро</div>
-  </div>
-
-  <div id="hud">
-    <div id="minimap-wrap"><canvas id="minimap" width="140" height="140"></canvas></div>
-    <div id="top-right-panel">
-      <div class="hud-card">
-        <div><span id="speed-val">0</span> км/ч</div>
-        <div id="nitro-bar-wrap"><div id="nitro-bar"></div></div>
-      </div>
-      <button id="garage-btn">Сменить авто</button>
-    </div>
-    <div class="ctrl-group-left">
