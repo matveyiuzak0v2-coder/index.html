@@ -9,44 +9,35 @@
   html, body { width: 100%; height: 100%; overflow: hidden; background: #07060c; font-family: Arial, sans-serif; color: #fff; }
   canvas#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 
-  /* Обманный экран старта на 1 секунду */
   #fake-start {
     position: fixed; inset: 0; z-index: 50;
-    background: radial-gradient(circle at center, rgba(28, 16, 48, 0.88) 0%, rgba(9, 8, 18, 0.96) 100%);
+    background: radial-gradient(circle at center, rgba(28, 16, 48, 0.92) 0%, rgba(9, 8, 18, 0.98) 100%);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    animation: fakeScreenOut 1.15s forwards ease-in-out;
+    animation: fakeOut 1.15s forwards ease-in-out;
     pointer-events: none;
   }
-  @keyframes fakeScreenOut {
+  @keyframes fakeOut {
     0%   { opacity: 1; visibility: visible; transform: scale(1); }
     72%  { opacity: 1; visibility: visible; transform: scale(1); }
     100% { opacity: 0; visibility: hidden; transform: scale(1.08); }
   }
   .fake-studio { font-size: 14px; letter-spacing: 5px; color: #00f5d4; font-weight: 800; margin-bottom: 10px; }
-  .fake-title {
-    font-size: clamp(44px, 8vw, 84px); font-weight: 900; font-style: italic;
-    color: #ffd166; text-shadow: 0 4px 18px #ff2a85; margin-bottom: 28px;
-  }
+  .fake-title { font-size: clamp(44px, 8vw, 84px); font-weight: 900; font-style: italic; color: #ffd166; text-shadow: 0 4px 18px #ff2a85; margin-bottom: 28px; }
   .fake-btn {
     background: linear-gradient(135deg, #00f5d4, #00bbf9); color: #071018;
     padding: 16px 56px; font-size: 22px; font-weight: 900; letter-spacing: 3px;
     border-radius: 14px; box-shadow: 0 0 28px rgba(0, 245, 212, 0.75);
-    animation: fakeBtnPress 1.15s forwards ease;
+    animation: fakePress 1.15s forwards ease;
   }
-  @keyframes fakeBtnPress {
-    0%   { transform: scale(1); filter: brightness(1); }
-    45%  { transform: scale(1); filter: brightness(1); }
-    62%  { transform: scale(0.88); filter: brightness(1.45); box-shadow: 0 0 45px #fff; }
-    80%  { transform: scale(1.05); filter: brightness(1.2); }
-    100% { transform: scale(1.05); opacity: 0; }
+  @keyframes fakePress {
+    0%, 45% { transform: scale(1); filter: brightness(1); }
+    62%     { transform: scale(0.88); filter: brightness(1.5); box-shadow: 0 0 45px #fff; }
+    80%     { transform: scale(1.05); filter: brightness(1.2); }
+    100%    { transform: scale(1.05); opacity: 0; }
   }
 
-  /* Игровой интерфейс */
-  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; display: block; }
-  #mini-wrap {
-    position: absolute; top: 14px; left: 14px; width: 140px; height: 140px; border-radius: 18px;
-    overflow: hidden; border: 3px solid #ff2a85; background: #141a22;
-  }
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+  #mini-wrap { position: absolute; top: 14px; left: 14px; width: 140px; height: 140px; border-radius: 18px; overflow: hidden; border: 3px solid #ff2a85; background: #141a22; }
   #mini { width: 100%; height: 100%; display: block; }
   #top-right { position: absolute; top: 14px; right: 14px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: auto; }
   .card { background: rgba(15,20,28,0.85); border: 1px solid rgba(255,255,255,0.2); padding: 9px 14px; border-radius: 12px; font-weight: 700; font-size: 14px; }
@@ -66,10 +57,9 @@
   .btn.on { background: rgba(255,255,255,0.3); border-color: #fff; }
   #b-nitro { width: 136px; height: 44px; font-size: 14px; background: rgba(255,42,133,0.35); border-color: #ff2a85; }
 
-  /* Окно выбора авто */
   #garage-modal {
     position: fixed; inset: 0; z-index: 30;
-    background: rgba(9, 8, 18, 0.88);
+    background: rgba(9, 8, 18, 0.9);
     display: none; flex-direction: column; align-items: center; justify-content: center;
   }
   .studio { font-size: 13px; letter-spacing: 5px; color: #00f5d4; font-weight: 800; margin-bottom: 8px; }
@@ -80,10 +70,7 @@
     padding: 11px 16px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer;
   }
   .car-btn.active { background: linear-gradient(135deg, #ff2a85, #ff7b00); border-color: #ffd166; }
-  #resume-btn {
-    background: linear-gradient(135deg, #00f5d4, #00bbf9); color: #071018; border: none;
-    padding: 14px 48px; font-size: 18px; font-weight: 900; letter-spacing: 2px; border-radius: 14px; cursor: pointer;
-  }
+  #resume-btn { background: linear-gradient(135deg, #00f5d4, #00bbf9); color: #071018; border: none; padding: 14px 48px; font-size: 18px; font-weight: 900; letter-spacing: 2px; border-radius: 14px; cursor: pointer; }
   .ctrl-info { margin-top: 16px; font-size: 13px; color: #cbd5e1; }
 </style>
 </head>
@@ -91,7 +78,6 @@
 
 <canvas id="game"></canvas>
 
-<!-- Обманный экран на 1 секунду -->
 <div id="fake-start">
   <div class="fake-studio">DEXI GAMES PRESENTS</div>
   <div class="fake-title">SPEED DRIVE</div>
@@ -144,12 +130,9 @@
     lada:     { color: '#f8fafc', side: '#cbd5e1', roof: '#94a3b8', maxSpeed: 64,  accel: 36, turn: 2.5, w: 1.85, h: 1.45, l: 4.2 }
   };
 
-  var curCar = 'lambo';
-  var paused = false;
-  var canvas = document.getElementById('game');
-  var ctx = canvas.getContext('2d');
-  var mini = document.getElementById('mini');
-  var mCtx = mini.getContext('2d');
+  var curCar = 'lambo', paused = false;
+  var canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
+  var mini = document.getElementById('mini'), mCtx = mini.getContext('2d');
 
   function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
   window.addEventListener('resize', resize);
@@ -164,12 +147,8 @@
       if (!engOsc) {
         engOsc = ac.createOscillator();
         var eg = ac.createGain();
-        engOsc.type = 'triangle';
-        engOsc.frequency.value = 48;
-        eg.gain.value = 0.035;
-        engOsc.connect(eg);
-        eg.connect(ac.destination);
-        engOsc.start();
+        engOsc.type = 'triangle'; engOsc.frequency.value = 48; eg.gain.value = 0.035;
+        engOsc.connect(eg); eg.connect(ac.destination); engOsc.start();
       }
     } catch (e) {}
   }
@@ -180,36 +159,23 @@
   var WORLD = 3160, HALF = WORLD / 2;
   var roads = new Array(-1200, -800, -400, 0, 400, 800, 1200);
   var buildings = new Array();
-  var bPal = new Array(
-    { top: '#ec4899', side: '#831843' },
-    { top: '#6366f1', side: '#312e81' },
-    { top: '#06b6d4', side: '#164e63' },
-    { top: '#f59e0b', side: '#78350f' }
-  );
+  var bPal = new Array({ top: '#ec4899', side: '#831843' }, { top: '#6366f1', side: '#312e81' }, { top: '#06b6d4', side: '#164e63' }, { top: '#f59e0b', side: '#78350f' });
 
   for (var i = 0; i < 160; i++) {
-    var bx = (Math.random() - 0.5) * (WORLD - 160);
-    var bz = (Math.random() - 0.5) * (WORLD - 160);
-    var bad = false;
-    for (var r = 0; r < roads.length; r++) {
-      if (Math.abs(bx - roads[r]) < 34 || Math.abs(bz - roads[r]) < 34) { bad = true; break; }
-    }
+    var bx = (Math.random() - 0.5) * (WORLD - 160), bz = (Math.random() - 0.5) * (WORLD - 160), bad = false;
+    for (var r = 0; r < roads.length; r++) { if (Math.abs(bx - roads[r]) < 34 || Math.abs(bz - roads[r]) < 34) { bad = true; break; } }
     if (bad || (Math.abs(bx) < 55 && Math.abs(bz) < 55)) continue;
     var p = bPal[i % bPal.length];
     buildings.push({ x: bx, z: bz, w: 20 + Math.random() * 24, d: 20 + Math.random() * 24, h: 18 + Math.random() * 55, top: p.top, side: p.side });
   }
 
-  var ramps = new Array(
-    { x: 0, z: 90 }, { x: 0, z: 260 }, { x: 220, z: 0 }, { x: -220, z: 0 },
-    { x: 400, z: 320 }, { x: -400, z: -320 }, { x: 800, z: -180 }, { x: -800, z: 180 }
-  );
-
+  var ramps = new Array({ x: 0, z: 90 }, { x: 0, z: 260 }, { x: 220, z: 0 }, { x: -220, z: 0 }, { x: 400, z: 320 }, { x: -400, z: -320 }, { x: 800, z: -180 }, { x: -800, z: 180 });
   var traffic = new Array();
-  var tPal = new Array(
-    { top: '#f8fafc', side: '#cbd5e1' },
-    { top: '#ef4444', side: '#b91c1c' },
-    { top: '#3b82f6', side: '#1d4ed8' },
-    { top: '#eab308', side: '#a16207' }
-  );
+  var tPal = new Array({ top: '#f8fafc', side: '#cbd5e1' }, { top: '#ef4444', side: '#b91c1c' }, { top: '#3b82f6', side: '#1d4ed8' }, { top: '#eab308', side: '#a16207' });
   for (var t = 0; t < 24; t++) {
     var az = t % 2 === 0, rc = roads[t % roads.length], dr = t % 4 < 2 ? 1 : -1, tp = tPal[t % tPal.length];
+    traffic.push({ x: az ? rc + dr * 4.5 : (Math.random() - 0.5) * 2400, z: az ? (Math.random() - 0.5) * 2400 : rc + dr * 4.5, az: az, dr: dr, spd: 18 + Math.random() * 12, top: tp.top, side: tp.side });
+  }
+
+  var st = { x: 0, y: 0, z: 0, vy: 0, spd: 0, ang: 0, nitro: 100 };
+  var inp = { l: false, r: false, g: false, b: false, n: false };
