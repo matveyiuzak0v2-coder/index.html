@@ -1,123 +1,326 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Speed Drive 3D — Dexi Games</title>
-<link href="https://googleapis.com" rel="stylesheet">
-<style>
-*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
-html,body{width:100%;height:100%;overflow:hidden;background:#050509;font-family:'Segoe UI',Roboto,sans-serif;color:#fff}
-#view{position:fixed;inset:0;width:100%;height:100%;cursor:grab}
-#view:active{cursor:grabbing}
-#spl{position:fixed;inset:0;z-index:500;background:radial-gradient(circle at center,#1d0a33 0%,#050508 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .7s ease;cursor:pointer}
-#dbox{width:230px;height:230px;border-radius:48px;background:linear-gradient(135deg,#ff1744,#8e24aa,#d500f9,#ff1744);background-size:300% 300%;animation:gradMove 3s ease infinite,popIn .8s cubic-bezier(.17,.89,.32,1.28);display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.4);box-shadow:0 0 80px rgba(213,0,249,.75),inset 0 0 30px rgba(255,255,255,.3);transition:opacity .5s,transform .5s}
-#dbox .t1{font-family:'Orbitron',sans-serif;font-size:50px;font-weight:900;letter-spacing:5px;line-height:1;background:linear-gradient(180deg,#fff 20%,#ffd1dc 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 12px rgba(0,0,0,.6))}
-#dbox .line{width:130px;height:3px;border-radius:3px;margin:11px 0;background:linear-gradient(90deg,transparent,#fff,transparent);box-shadow:0 0 12px #fff}
-#dbox .t2{font-family:'Orbitron',sans-serif;font-size:22px;font-weight:700;letter-spacing:8px;line-height:1;color:#fff;text-shadow:0 0 16px rgba(255,255,255,.9),0 3px 8px rgba(0,0,0,.6)}
-#swrap{display:none;flex-direction:column;align-items:center;gap:14px;animation:popIn .7s cubic-bezier(.17,.89,.32,1.28)}
-.srow{display:flex;align-items:center;gap:18px}
-#stitle{font-family:'Orbitron',sans-serif;font-size:clamp(36px,6vw,68px);font-weight:900;font-style:italic;letter-spacing:2px;background:linear-gradient(90deg,#fff,#ffb74d,#ff4081);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 25px rgba(255,64,129,.6))}
-.ssub{font-family:'Orbitron',sans-serif;font-size:13px;letter-spacing:6px;color:#ffb74d;text-transform:uppercase}
-.whl{width:62px;height:62px;animation:spin 1.2s linear infinite;filter:drop-shadow(0 0 15px rgba(255,64,129,.8))}
-#shnt{margin-top:26px;font-size:13px;font-weight:700;color:#ff80ab;background:rgba(255,255,255,.08);padding:8px 18px;border-radius:99px;border:1px solid rgba(255,128,171,.35)}
-@keyframes gradMove{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}
-@keyframes popIn{0%{transform:scale(.35);opacity:0}100%{transform:scale(1);opacity:1}}
-@keyframes spin{100%{transform:rotate(360deg)}}
-#menu{display:none;position:fixed;inset:0;z-index:400;background:linear-gradient(90deg,rgba(8,10,16,.93),rgba(12,14,22,.72) 65%,rgba(12,14,22,.3));padding:28px 6%;flex-direction:column;justify-content:space-between}
-.gtop{display:flex;justify-content:space-between;align-items:center}
-.glogo{font-family:'Orbitron',sans-serif;font-size:32px;font-weight:900;font-style:italic}.glogo span{color:#ff9800}
-.mcols{display:flex;gap:22px;flex:1;margin-top:18px;overflow-y:auto}
-.mnav{display:flex;flex-direction:column;gap:10px;min-width:210px}
-.mbtn{background:rgba(255,255,255,.08);border:none;border-left:4px solid transparent;color:#ddd;font-size:16px;font-weight:700;text-align:left;padding:12px 16px;cursor:pointer;border-radius:0 8px 8px 0;transition:.15s}
-.mbtn:hover,.mbtn.act{background:rgba(255,152,0,.25);border-left-color:#ff9800;color:#fff}
- .mpan{flex:1;max-width:540px;background:rgba(15,18,28,.88);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:18px;display:none;flex-direction:column;gap:12px}
-.mpan.vis{display:flex}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{padding:7px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-weight:600;font-size:13px}
-.chip.act{background:#ff9800;color:#111;border-color:#ff9800}
-#hud{display:none;position:fixed;inset:0;pointer-events:none;z-index:100}
-.htr{position:absolute;top:14px;right:16px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:auto}
-.mon{background:rgba(8,12,18,.86);border:1px solid rgba(105,240,174,.6);padding:5px 14px;border-radius:10px;font-size:20px;font-weight:900;color:#69f0ae}
-.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.hbtn{background:rgba(15,18,26,.88);border:1px solid rgba(255,255,255,.25);color:#fff;padding:6px 12px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer}
-.hbtn:hover{border-color:#ff9800}
-.hbtn.on{border-color:#ff4081;color:#ff80ab}
-#rbox{position:absolute;bottom:14px;left:14px;width:200px;pointer-events:auto;background:rgba(10,14,20,.88);padding:5px;border-radius:12px;border:2px solid rgba(255,255,255,.82)}
-#mwrap{width:100%;height:110px;border-radius:8px;overflow:hidden;cursor:pointer}
-#minic{width:100%;height:100%;display:block}
-.bars{display:flex;gap:4px;margin-top:5px;height:7px}
-.bb{flex:1;background:rgba(255,255,255,.18);border-radius:3px;overflow:hidden}
-.bhp{width:100%;height:100%;background:#4caf50}.barm{width:100%;height:100%;background:#29b6f6}.bnit{width:100%;height:100%;background:#ffb300}
-.cbtn{position:absolute;pointer-events:auto;background:rgba(20,24,34,.75);border:2px solid rgba(255,255,255,.35);color:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.cbtn:active,.cbtn.pr{background:rgba(255,152,0,.85);transform:scale(.95)}
-.cbtn.ed{border:2px dashed #00e5ff;background:rgba(0,229,255,.25)}
-#bl{left:228px;bottom:16px;width:58px;height:58px;border-radius:14px}
-#br{left:296px;bottom:16px;width:58px;height:58px;border-radius:14px}
-#bg{right:16px;bottom:16px;width:68px;height:84px;border-radius:15px}
-#bb{right:94px;bottom:16px;width:64px;height:64px;border-radius:15px}
-#bn{right:16px;bottom:110px;width:68px;height:44px;border-radius:12px;color:#00e5ff}
-#be{right:94px;bottom:88px;width:64px;height:44px;border-radius:12px;font-size:10px}
-#edbar{display:none;position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:300;background:rgba(12,16,26,.95);border:1px solid #00e5ff;border-radius:11px;padding:8px 14px;gap:12px;align-items:center;pointer-events:auto}
-#edbar.act{display:flex}
-#mmod,#gmod{display:none;position:fixed;inset:0;z-index:450;background:rgba(6,9,15,.96);flex-direction:column;padding:16px}
-#mmod.act,#gmod.act{display:flex}
-#fullc{flex:1;width:100%;border-radius:10px;border:2px solid rgba(255,255,255,.2);background:#101720;cursor:crosshair}
-.gcard{margin:auto;width:100%;max-width:680px;background:#141926;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:18px;max-height:92vh;overflow-y:auto}
-.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:8px 0 14px}
-.sit{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:8px;text-align:center;cursor:pointer;font-size:12px}
-.sit:hover{border-color:#ff9800}
-.tst{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:600;background:rgba(0,0,0,.9);border:1px solid #ff9800;padding:8px 18px;border-radius:99px;font-weight:800;font-size:13px;opacity:0;pointer-events:none;transition:.25s}
-.tst.sh{opacity:1}
-</style>
-</head>
-<body>
-<div id="view"></div>
-<audio id="mp3" loop></audio>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Speed Drive — Dexi Games</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0d0f14;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: #fff;
+    }
+    #game-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
 
-<div id="spl">
-  <div id="dbox">
-    <div class="t1">DEXI</div>
-    <div class="line"></div>
-    <div class="t2">GAMES</div>
-  </div>
-  <div id="swrap">
-    <div class="srow">
-      <div id="stitle">SPEED DRIVE</div>
-      <svg class="whl" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#18181f" stroke="#ff4081" stroke-width="7"/><circle cx="50" cy="50" r="28" fill="none" stroke="#ddd" stroke-width="4"/><line x1="50" y1="6" x2="50" y2="94" stroke="#bbb" stroke-width="5"/><line x1="6" y1="50" x2="94" y2="50" stroke="#bbb" stroke-width="5"/><circle cx="50" cy="50" r="11" fill="#ff9800"/></svg>
-    </div>
-    <div class="ssub">3D KAZAN EDITION</div>
-  </div>
-  <div id="shnt">Нажмите в любом месте для включения звука</div>
-</div>
+    /* Заставка */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: radial-gradient(circle at center, #1c2230 0%, #090b10 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    #splash-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .tire-tracks {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.25;
+      pointer-events: none;
+    }
+    .studio-badge {
+      font-size: 14px;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: #ff9f1c;
+      font-weight: 800;
+      margin-bottom: 10px;
+      z-index: 2;
+      text-shadow: 0 0 12px rgba(255, 159, 28, 0.6);
+    }
+    .game-title {
+      font-size: clamp(42px, 8vw, 84px);
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ffffff 0%, #cfd8dc 55%, #ff5722 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 18px rgba(255, 87, 34, 0.45));
+      z-index: 2;
+      margin-bottom: 26px;
+      text-align: center;
+      padding: 0 16px;
+    }
+    .car-selector {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      max-width: 720px;
+      padding: 0 16px;
+      margin-bottom: 28px;
+      z-index: 2;
+    }
+    .car-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .car-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+    .car-btn.active {
+      background: linear-gradient(135deg, #ff6b00, #ff2a00);
+      border-color: #ffd166;
+      box-shadow: 0 0 18px rgba(255, 87, 34, 0.6);
+      transform: translateY(-2px);
+    }
+    #start-btn {
+      z-index: 2;
+      background: linear-gradient(135deg, #00e676, #00b0ff);
+      color: #071018;
+      border: none;
+      padding: 16px 46px;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(0, 230, 118, 0.45);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    #start-btn:active {
+      transform: scale(0.96);
+    }
 
-<div id="menu">
-  <div class="gtop">
-    <div>
-      <div class="glogo">SPEED <span>DRIVE</span></div>
-      <div style="font-size:12px;color:#aaa;letter-spacing:2px">DEXI GAMES • KAZAN 3D ULTRA</div>
+    /* HUD */
+    #hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      display: none;
+    }
+    #minimap-wrap {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      width: 136px;
+      height: 136px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 3px solid rgba(255, 255, 255, 0.35);
+      background: rgba(15, 20, 28, 0.85);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    }
+    #minimap {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #top-right-panel {
+      position: absolute;
+      top: 14px;
+     <div id="nitro-bar-wrap"><div id="nitro-bar"></div></div>
+      </div>
+      <button id="garage-btn">Сменить авто</button>
     </div>
-    <div class="mon" id="mmon">1 000 #</div>
+
+    <div id="touch-controls">
+      <div class="ctrl-group-left">
+        <div class="ctrl-btn" id="btn-left">◀</div>
+        <div class="ctrl-btn" id="btn-right">▶</div>
+      </div>
+      <div class="ctrl-group-right">
+        <div class="ctrl-btn" id="btn-nitro">NITRO</div>
+        <div class="pedals-row">
+          <div class="ctrl-btn" id="btn-brake">▼</div>
+          <div class="ctrl-btn" id="btn-gas">▲</div>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="mcols">
-    <div class="mnav">
-      <button class="mbtn act" id="bnew">Новая игра</button>
-      <button class="mbtn" id="bcont">Продолжить</button>
-      <button class="mbtn" id="bmapm">Большая карта</button>
-      <button class="mbtn" id="bctrlm">Настройка кнопок</button>
-      <button class="mbtn" id="bsetm">Качество и Время</button>
+
+  <script src="https://cloudflare.com"></script>
+  <script>
+    // Характеристики 5 машин
+    const CARS = {
+      lambo: {
+        name: 'Lamborghini',
+        color: 0xffd000,
+        accent: 0x111111,
+        maxSpeed: 88,
+        accel: 46,
+        turnSpeed: 2.5,
+        bodyW: 2.1,
+        bodyH: 0.65,
+        bodyL: 4.5,
+        cabinH: 0.45,
+        cabinL: 2.1
+      },
+      bugatti: {
+        name: 'Bugatti',
+        color: 0x0055ff,
+        accent: 0x0a1128,
+        maxSpeed: 96,
+        accel: 50,
+        turnSpeed: 2.4,
+        bodyW: 2.15,
+        bodyH: 0.68,
+        bodyL: 4.6,
+        cabinH: 0.48,
+        cabinL: 2.2
+      },
+      tesla: {
+        name: 'Tesla',
+        color: 0xe63946,
+        accent: 0x1d1d1d,
+        maxSpeed: 78,
+        accel: 54,
+        turnSpeed: 2.6,
+        bodyW: 2.05,
+        bodyH: 0.78,
+        bodyL: 4.6,
+        cabinH: 0.56,
+        cabinL: 2.5
+      },
+      sportage: {
+        name: 'Kia Sportage 3',
+        color: 0x6b4423, // Коричневый
+        accent: 0x222222,
+        maxSpeed: 68,
+        accel: 38,
+        turnSpeed: 2.3,
+        bodyW: 2.15,
+        bodyH: 0.98,
+        bodyL: 4.5,
+        cabinH: 0.68,
+        cabinL: 2.9
+      },
+      lada: {
+        name: 'Lada',
+        color: 0xf1faee,
+        accent: 0x333333,
+        maxSpeed: 58,
+        accel: 32,
+        turnSpeed: 2.5,
+        bodyW: 1.85,
+         <div id="nitro-bar-wrap"><div id="nitro-bar"></div></div>
+      </div>
+      <button id="garage-btn">Сменить авто</button>
     </div>
-    <div class="mpan vis" id="pinf">
-      <h3 style="color:#ff9800">3D Казань • Свободная камера 360°</h3>
-      <p style="color:#ccc;font-size:14px;line-height:1.5">
-        • <b>Зажми левую кнопку мыши</b> (или проведи пальцем) и крути 3D-камеру вокруг машины.<br>
-        • Управление ПК: <b>W A S D / Стрелки</b> — езда, <b>Shift</b> — Нитро, <b>F</b> — выйти/сесть, <b>Esc</b> — Пауза.<br>
-        • Прыгай с трамплинов на скорости и получай <b>+1 000 000 #</b>!<br>
-        • Включай встроенное <b>Радио</b> или загружай свой <b>+ MP3</b>.
-      </p>
+
+    <div id="touch-controls">
+      <div class="ctrl-group-left">
+        <div class="ctrl-btn" id="btn-left">◀</div>
+        <div class="ctrl-btn" id="btn-right">▶</div>
+      </div>
+      <div class="ctrl-group-right">
+        <div class="ctrl-btn" id="btn-nitro">NITRO</div>
+        <div class="pedals-row">
+          <div class="ctrl-btn" id="btn-brake">▼</div>
+          <div class="ctrl-btn" id="btn-gas">▲</div>
+        </div>
+      </div>
     </div>
-    <div class="mpan" id="pset">
-      <h3 style="color:#ff9800">Качество 3D графики</h3>
-      <div class="chips" id="gfxc">
-        <button class="chip" data-g="low">Низкое</button>
-        <button class="chip" data-g="med">Среднее</button>
+  </div>
+
+  <script src="https://cloudflare.com"></script>
+  <script>
+    // Характеристики 5 машин
+    const CARS = {
+      lambo: {
+        name: 'Lamborghini',
+        color: 0xffd000,
+        accent: 0x111111,
+        maxSpeed: 88,
+        accel: 46,
+        turnSpeed: 2.5,
+        bodyW: 2.1,
+        bodyH: 0.65,
+        bodyL: 4.5,
+        cabinH: 0.45,
+        cabinL: 2.1
+      },
+      bugatti: {
+        name: 'Bugatti',
+        color: 0x0055ff,
+        accent: 0x0a1128,
+        maxSpeed: 96,
+        accel: 50,
+        turnSpeed: 2.4,
+        bodyW: 2.15,
+        bodyH: 0.68,
+        bodyL: 4.6,
+        cabinH: 0.48,
+        cabinL: 2.2
+      },
+      tesla: {
+        name: 'Tesla',
+        color: 0xe63946,
+        accent: 0x1d1d1d,
+        maxSpeed: 78,
+        accel: 54,
+        turnSpeed: 2.6,
+        bodyW: 2.05,
+        bodyH: 0.78,
+        bodyL: 4.6,
+        cabinH: 0.56,
+        cabinL: 2.5
+      },
+      sportage: {
+        name: 'Kia Sportage 3',
+        color: 0x6b4423, // Коричневый
+        accent: 0x222222,
+        maxSpeed: 68,
+        accel: 38,
+        turnSpeed: 2.3,
+        bodyW: 2.15,
+        bodyH: 0.98,
+        bodyL: 4.5,
+        cabinH: 0.68,
+        cabinL: 2.9
+      },
+      lada: {
+        name: 'Lada',
+        color: 0xf1faee,
+        accent: 0x333333,
+        maxSpeed: 58,
+        accel: 32,
+        turnSpeed: 2.5,
+        bodyW: 1.85,
