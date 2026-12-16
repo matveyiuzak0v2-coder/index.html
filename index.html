@@ -13,26 +13,22 @@
     position: fixed; inset: 0; z-index: 50;
     background: radial-gradient(circle at center, rgba(28, 16, 48, 0.92) 0%, rgba(9, 8, 18, 0.98) 100%);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    animation: fakeOut 1.15s forwards ease-in-out;
-    pointer-events: none;
+    animation: fakeOut 1.15s forwards ease-in-out; pointer-events: none;
   }
   @keyframes fakeOut {
-    0%   { opacity: 1; visibility: visible; transform: scale(1); }
-    72%  { opacity: 1; visibility: visible; transform: scale(1); }
-    100% { opacity: 0; visibility: hidden; transform: scale(1.08); }
+    0%, 72% { opacity: 1; visibility: visible; transform: scale(1); }
+    100%    { opacity: 0; visibility: hidden; transform: scale(1.08); }
   }
   .fake-studio { font-size: 14px; letter-spacing: 5px; color: #00f5d4; font-weight: 800; margin-bottom: 10px; }
   .fake-title { font-size: clamp(44px, 8vw, 84px); font-weight: 900; font-style: italic; color: #ffd166; text-shadow: 0 4px 18px #ff2a85; margin-bottom: 28px; }
   .fake-btn {
     background: linear-gradient(135deg, #00f5d4, #00bbf9); color: #071018;
-    padding: 16px 56px; font-size: 22px; font-weight: 900; letter-spacing: 3px;
-    border-radius: 14px; box-shadow: 0 0 28px rgba(0, 245, 212, 0.75);
+    padding: 16px 56px; font-size: 22px; font-weight: 900; letter-spacing: 3px; border-radius: 14px;
     animation: fakePress 1.15s forwards ease;
   }
   @keyframes fakePress {
     0%, 45% { transform: scale(1); filter: brightness(1); }
     62%     { transform: scale(0.88); filter: brightness(1.5); box-shadow: 0 0 45px #fff; }
-    80%     { transform: scale(1.05); filter: brightness(1.2); }
     100%    { transform: scale(1.05); opacity: 0; }
   }
 
@@ -58,17 +54,13 @@
   #b-nitro { width: 136px; height: 44px; font-size: 14px; background: rgba(255,42,133,0.35); border-color: #ff2a85; }
 
   #garage-modal {
-    position: fixed; inset: 0; z-index: 30;
-    background: rgba(9, 8, 18, 0.9);
+    position: fixed; inset: 0; z-index: 30; background: rgba(9, 8, 18, 0.9);
     display: none; flex-direction: column; align-items: center; justify-content: center;
   }
   .studio { font-size: 13px; letter-spacing: 5px; color: #00f5d4; font-weight: 800; margin-bottom: 8px; }
   .title { font-size: clamp(36px, 7vw, 64px); font-weight: 900; font-style: italic; color: #ffd166; text-shadow: 0 4px 18px #ff2a85; margin-bottom: 22px; }
   .cars { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 740px; padding: 0 16px; margin-bottom: 24px; }
-  .car-btn {
-    background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.25); color: #fff;
-    padding: 11px 16px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer;
-  }
+  .car-btn { background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.25); color: #fff; padding: 11px 16px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
   .car-btn.active { background: linear-gradient(135deg, #ff2a85, #ff7b00); border-color: #ffd166; }
   #resume-btn { background: linear-gradient(135deg, #00f5d4, #00bbf9); color: #071018; border: none; padding: 14px 48px; font-size: 18px; font-weight: 900; letter-spacing: 2px; border-radius: 14px; cursor: pointer; }
   .ctrl-info { margin-top: 16px; font-size: 13px; color: #cbd5e1; }
@@ -179,3 +171,7 @@
 
   var st = { x: 0, y: 0, z: 0, vy: 0, spd: 0, ang: 0, nitro: 100 };
   var inp = { l: false, r: false, g: false, b: false, n: false };
+
+  window.addEventListener('keydown', function (e) {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') inp.l = true;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') inp.r = true;
