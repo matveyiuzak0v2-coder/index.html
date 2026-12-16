@@ -9,55 +9,70 @@
   html, body { width: 100%; height: 100%; overflow: hidden; background: #07060c; font-family: Arial, sans-serif; color: #fff; }
   canvas#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 
-  /* Заставка Dexi Games в стиле GTA 6 (срабатывает сразу при входе) */
+  /* ИНТРО: звезда летит на экран -> доходит до человека -> быстро обратно -> DEXI GAMES */
   #intro {
     position: fixed; inset: 0; z-index: 50;
-    background: linear-gradient(180deg, #120724 0%, #3b0d47 45%, #c4366f 78%, #ff944d 100%);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    overflow: hidden;
-    animation: introSequence 3.6s forwards ease-in-out;
-  }
-  @keyframes introSequence {
-    0% { opacity: 1; visibility: visible; }
-    82% { opacity: 1; visibility: visible; }
-    100% { opacity: 0; visibility: hidden; pointer-events: none; }
+    background: radial-gradient(circle at center, #1b0b2e 0%, #050308 100%);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; transition: opacity 0.5s ease;
   }
 
-  .sun {
-    position: absolute; width: 320px; height: 320px; border-radius: 50%;
-    background: linear-gradient(180deg, #fff176 0%, #ff7043 55%, #ec407a 100%);
-    box-shadow: 0 0 80px rgba(255, 112, 67, 0.9);
-    animation: sunAnim 3.2s forwards ease-out;
-  }
-  @keyframes sunAnim {
-    0% { transform: scale(0.75) translateY(35px); opacity: 0.4; }
-    40% { transform: scale(1) translateY(0); opacity: 1; }
-    100% { transform: scale(1.06) translateY(-10px); opacity: 1; }
+  #star-portal {
+    position: absolute; width: 320px; height: 320px;
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    background: linear-gradient(180deg, #16072b 0%, #9d174d 45%, #f97316 78%, #fde047 100%);
+    filter: drop-shadow(0 0 30px rgba(255, 42, 133, 0.9));
+    transform-origin: 50% 66%;
+    animation: starFlyZoom 3.5s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
   }
 
-  .palms { position: absolute; bottom: 0; left: 0; width: 100%; height: 48%; z-index: 1; pointer-events: none; }
-  .logo-wrap {
-    position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center;
-    animation: logoAnim 3.2s forwards cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  @keyframes logoAnim {
-    0% { transform: scale(0.8); opacity: 0; }
-    25% { transform: scale(1); opacity: 1; }
-    100% { transform: scale(1.05); opacity: 1; }
+  /* 0% далеко -> 55% налетает на экран -> 76% зум прямо к человеку -> 100% быстро обратно в точку */
+  @keyframes starFlyZoom {
+    0%   { transform: scale(0.05) rotate(-25deg); opacity: 0; }
+    12%  { opacity: 1; }
+    52%  { transform: scale(1.25) rotate(0deg); opacity: 1; }
+    76%  { transform: scale(3.4) rotate(0deg); opacity: 1; }
+    94%  { transform: scale(0.04) rotate(25deg); opacity: 1; }
+    100% { transform: scale(0) rotate(30deg); opacity: 0; }
   }
 
+  #star-portal svg {
+    width: 100%; height: 100%; display: block;
+    transform-origin: 50% 66%;
+    animation: sceneDepth 3.5s ease-in-out forwards;
+  }
+
+  @keyframes sceneDepth {
+    0%   { transform: scale(0.9); }
+    52%  { transform: scale(1.0); }
+    76%  { transform: scale(1.65); }
+    100% { transform: scale(0.85); }
+  }
+
+  /* Логотип DEXI GAMES после возврата звезды */
+  #dexi-brand {
+    position: relative; z-index: 5;
+    display: flex; flex-direction: column; align-items: center;
+    opacity: 0; transform: scale(0.6);
+    animation: dexiReveal 1.5s 3.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes dexiReveal {
+    0%   { opacity: 0; transform: scale(0.6); }
+    40%  { opacity: 1; transform: scale(1.05); }
+    100% { opacity: 1; transform: scale(1); }
+  }
   .emblem {
-    width: 112px; height: 112px; border-radius: 24px;
+    width: 104px; height: 104px; border-radius: 22px;
     background: linear-gradient(135deg, #ffbe0b, #fb5607); border: 4px solid #fff;
-    box-shadow: 0 10px 35px rgba(0,0,0,0.6), 0 0 30px rgba(255,190,11,0.8);
-    display: flex; align-items: center; justify-content: center; position: relative; margin-bottom: 18px;
+    box-shadow: 0 0 35px rgba(255, 190, 11, 0.85);
+    display: flex; align-items: center; justify-content: center; position: relative; margin-bottom: 14px;
   }
-  .emblem-d { font-size: 68px; font-weight: 900; font-style: italic; color: #140824; transform: translateX(-4px); }
-  .emblem-s { position: absolute; right: 16px; bottom: 18px; font-size: 28px; color: #fff; }
-  .dexi-name { font-size: clamp(36px, 7vw, 68px); font-weight: 900; letter-spacing: 6px; text-shadow: 0 4px 0 #b5179e, 0 0 28px #ff2a85; }
-  .dexi-pres { margin-top: 8px; font-size: 15px; letter-spacing: 8px; font-weight: 800; color: #00f5d4; }
+  .emblem-d { font-size: 62px; font-weight: 900; font-style: italic; color: #140824; transform: translateX(-4px); }
+  .emblem-s { position: absolute; right: 14px; bottom: 16px; font-size: 26px; color: #fff; }
+  .dexi-name { font-size: clamp(36px, 7vw, 66px); font-weight: 900; letter-spacing: 6px; text-shadow: 0 4px 0 #b5179e, 0 0 26px #ff2a85; }
+  .dexi-pres { margin-top: 6px; font-size: 14px; letter-spacing: 8px; font-weight: 800; color: #00f5d4; }
 
-  /* Главное меню */
+  /* МЕНЮ ВЫБОРА АВТО */
   #menu {
     position: fixed; inset: 0; z-index: 30;
     background: radial-gradient(circle at center, rgba(28, 16, 48, 0.88) 0%, rgba(9, 8, 18, 0.96) 100%);
@@ -80,10 +95,7 @@
 
   /* HUD */
   #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; display: none; }
-  #mini-wrap {
-    position: absolute; top: 14px; left: 14px; width: 140px; height: 140px; border-radius: 18px;
-    overflow: hidden; border: 3px solid #ff2a85; background: #141a22;
-  }
+  #mini-wrap { position: absolute; top: 14px; left: 14px; width: 140px; height: 140px; border-radius: 18px; overflow: hidden; border: 3px solid #ff2a85; background: #141a22; }
   #mini { width: 100%; height: 100%; display: block; }
   #top-right { position: absolute; top: 14px; right: 14px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: auto; }
   .card { background: rgba(15,20,28,0.85); border: 1px solid rgba(255,255,255,0.2); padding: 9px 14px; border-radius: 12px; font-weight: 700; font-size: 14px; }
@@ -107,28 +119,43 @@
 
 <canvas id="game"></canvas>
 
+<!-- ЗАСТАВКА: звезда летит на тебя -> доходит до человека -> быстро обратно -> DEXI -->
 <div id="intro">
-  <div class="sun"></div>
-  <svg class="palms" viewBox="0 0 1200 400" preserveAspectRatio="none">
-    <path d="M0 400 L0 320 Q300 290 600 330 Q900 360 1200 310 L1200 400 Z" fill="#0b0514" />
-    <path d="M130 350 Q145 220 115 110" stroke="#0b0514" stroke-width="14" fill="none" />
-    <path d="M115 110 Q60 95 25 135 Q75 115 115 110 Z" fill="#0b0514" />
-    <path d="M115 110 Q65 65 20 80 Q75 85 115 110 Z" fill="#0b0514" />
-    <path d="M115 110 Q155 60 205 75 Q155 85 115 110 Z" fill="#0b0514" />
-    <path d="M115 110 Q175 95 210 135 Q160 115 115 110 Z" fill="#0b0514" />
-    <path d="M1070 350 Q1050 210 1085 95" stroke="#0b0514" stroke-width="15" fill="none" />
-    <path d="M1085 95 Q1025 80 990 125 Q1040 102 1085 95 Z" fill="#0b0514" />
-    <path d="M1085 95 Q1030 48 985 65 Q1040 72 1085 95 Z" fill="#0b0514" />
-    <path d="M1085 95 Q1135 45 1185 65 Q1130 72 1085 95 Z" fill="#0b0514" />
-    <path d="M1085 95 Q1145 80 1180 125 Q1130 102 1085 95 Z" fill="#0b0514" />
-  </svg>
-  <div class="logo-wrap">
+  <div id="star-portal">
+    <svg viewBox="0 0 300 300">
+      <!-- Солнце -->
+      <circle cx="150" cy="165" r="58" fill="#fff59d" opacity="0.92" />
+      <!-- Парящий орёл -->
+      <path d="M115 95 Q135 78 150 92 Q165 78 185 95 Q165 92 150 102 Q135 92 115 95 Z" fill="#120520" />
+      <path d="M146 94 L150 106 L154 94 Z" fill="#120520" />
+      <!-- Пляж / берег -->
+      <path d="M0 235 Q150 218 300 235 L300 300 L0 300 Z" fill="#0d0418" />
+      <!-- Левая пальма -->
+      <path d="M88 235 Q96 185 82 140" stroke="#0d0418" stroke-width="7" fill="none" />
+      <path d="M82 140 Q55 132 42 150 Q65 142 82 140 Z" fill="#0d0418" />
+      <path d="M82 140 Q58 118 40 126 Q64 128 82 140 Z" fill="#0d0418" />
+      <path d="M82 140 Q104 118 122 126 Q100 128 82 140 Z" fill="#0d0418" />
+      <path d="M82 140 Q108 132 120 150 Q98 142 82 140 Z" fill="#0d0418" />
+      <!-- Правая пальма -->
+      <path d="M214 235 Q206 182 220 135" stroke="#0d0418" stroke-width="7" fill="none" />
+      <path d="M220 135 Q194 128 180 146 Q202 138 220 135 Z" fill="#0d0418" />
+      <path d="M220 135 Q196 114 178 122 Q202 124 220 135 Z" fill="#0d0418" />
+      <path d="M220 135 Q242 114 260 122 Q238 124 220 135 Z" fill="#0d0418" />
+      <path d="M220 135 Q246 128 258 146 Q236 138 220 135 Z" fill="#0d0418" />
+      <!-- Человек в центре (точка приближения камеры) -->
+      <circle cx="150" cy="184" r="6.5" fill="#0d0418" />
+      <path d="M142 192 L158 192 L161 214 L155 214 L154 236 L146 236 L145 214 L139 214 Z" fill="#0d0418" />
+    </svg>
+  </div>
+
+  <div id="dexi-brand">
     <div class="emblem"><span class="emblem-d">D</span><span class="emblem-s">★</span></div>
     <div class="dexi-name">DEXI GAMES</div>
     <div class="dexi-pres">PRESENTS</div>
   </div>
 </div>
 
+<!-- ГЛАВНОЕ МЕНЮ -->
 <div id="menu">
   <svg class="tracks" viewBox="0 0 1000 1000" preserveAspectRatio="none">
     <path d="M -50 950 Q 300 500 220 -50" stroke="#000" stroke-width="46" stroke-dasharray="22 14" fill="none" />
@@ -153,28 +180,3 @@
   <div id="mini-wrap"><canvas id="mini" width="140" height="140"></canvas></div>
   <div id="top-right">
     <div class="card">
-      <div><span id="spd">0</span> км/ч</div>
-      <div id="nitro-box"><div id="nitro-fill"></div></div>
-    </div>
-    <button id="garage-btn">Сменить авто</button>
-  </div>
-  <div class="pad-l">
-    <div class="btn" id="b-left">◀</div>
-    <div class="btn" id="b-right">▶</div>
-  </div>
-  <div class="pad-r">
-    <div class="btn" id="b-nitro">NITRO</div>
-    <div class="row">
-      <div class="btn" id="b-brake">▼</div>
-      <div class="btn" id="b-gas">▲</div>
-    </div>
-  </div>
-</div>
-
-<script>
-(function () {
-  var CARS = {
-    lambo:    { color: '#ffd000', side: '#ca8a04', roof: '#18181b', maxSpeed: 94,  accel: 50, turn: 2.6, w: 2.1,  h: 1.15, l: 4.5 },
-    bugatti:  { color: '#2563eb', side: '#1d4ed8', roof: '#0f172a', maxSpeed: 102, accel: 54, turn: 2.5, w: 2.15, h: 1.20, l: 4.6 },
-    tesla:    { color: '#ef4444', side: '#b91c1c', roof: '#1e293b', maxSpeed: 84,  accel: 58, turn: 2.7, w: 2.05, h: 1.35, l: 4.6 },
-    sportage: { color: '#784b2a', side: '#54331b', roof: '#3b2312', maxSpeed: 74,  accel: 42, turn: 2.4, w: 2.15, h: 1.65, l: 4.5 },
