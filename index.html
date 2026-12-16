@@ -2,176 +2,130 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
 <title>Speed Drive — Dexi Games</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; touch-action: none; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: #07060c; font-family: Arial, sans-serif; color: #fff; }
-  canvas#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-
-  /* Заставка: 1-секундный обманный экран старта */
-  #fake-start {
-    position: fixed; inset: 0; z-index: 50;
-    background: radial-gradient(circle at center, rgba(28, 16, 48, 0.94) 0%, rgba(9, 8, 18, 0.98) 100%);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    animation: fakeOut 1.2s forwards ease-in-out; pointer-events: none;
-  }
-  @keyframes fakeOut {
-    0%, 70% { opacity: 1; visibility: visible; transform: scale(1); }
-    100%    { opacity: 0; visibility: hidden; transform: scale(1.08); }
-  }
-  .fake-studio { font-size: 14px; letter-spacing: 5px; color: #00f5d4; font-weight: 800; margin-bottom: 10px; }
-  .fake-title { font-size: clamp(44px, 8vw, 84px); font-weight: 900; font-style: italic; color: #ffd166; text-shadow: 0 4px 18px #ff2a85; margin-bottom: 28px; }
-  .fake-btn {
-    background: linear-gradient(135deg, #00f5d4, #00bbf9); color: #071018;
-    padding: 16px 56px; font-size: 22px; font-weight: 900; letter-spacing: 3px; border-radius: 14px;
-    animation: fakePress 1.2s forwards ease;
-  }
-  @keyframes fakePress {
-    0%, 40% { transform: scale(1); filter: brightness(1); }
-    60%     { transform: scale(0.88); filter: brightness(1.5); box-shadow: 0 0 45px #fff; }
-    100%    { transform: scale(1.05); opacity: 0; }
-  }
-
-  /* Интерфейс и мини-карта */
-  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
-  #mini-wrap { position: absolute; top: 14px; left: 14px; width: 140px; height: 140px; border-radius: 18px; overflow: hidden; border: 3px solid #ff2a85; background: #141a22; }
-  #mini { width: 100%; height: 100%; display: block; }
-  #top-right { position: absolute; top: 14px; right: 14px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: auto; }
-  .card { background: rgba(15,20,28,0.85); border: 1px solid rgba(255,255,255,0.2); padding: 9px 14px; border-radius: 12px; font-weight: 700; font-size: 14px; }
-  #spd { font-size: 24px; font-weight: 900; color: #00f5d4; }
-  #nitro-box { width: 130px; height: 9px; background: rgba(255,255,255,0.15); border-radius: 6px; overflow: hidden; margin-top: 5px; }
-  #nitro-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #ff2a85, #00f5d4); }
-  #garage-btn { background: linear-gradient(135deg, #ff2a85, #ff8a00); color: #fff; border: none; padding: 9px 16px; border-radius: 10px; font-weight: 800; font-size: 13px; cursor: pointer; }
-
-  .pad-l { position: absolute; bottom: 20px; left: 20px; display: flex; gap: 12px; pointer-events: auto; }
-  .pad-r { position: absolute; bottom: 20px; right: 20px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: auto; }
-  .row { display: flex; gap: 12px; }
-  .btn {
-    width: 62px; height: 62px; border-radius: 15px; background: rgba(20,26,36,0.65);
-    border: 2px solid rgba(255,255,255,0.25); color: #fff; font-size: 20px; font-weight: 900;
-    display: flex; align-items: center; justify-content: center; cursor: pointer;
-  }
-  .btn.on { background: rgba(255,255,255,0.3); border-color: #fff; }
-  #b-nitro { width: 136px; height: 44px; font-size: 14px; background: rgba(255,42,133,0.35); border-color: #ff2a85; }
-
-  #garage-modal {
-    position: fixed; inset: 0; z-index: 30; background: rgba(9, 8, 18, 0.92);
-    display: none; flex-direction: column; align-items: center; justify-content: center;
-  }
-  .studio { font-size: 13px; letter-spacing: 5px; color: #00f5d4; font-weight: 800; margin-bottom: 8px; }
-  .title { font-size: clamp(36px, 7vw, 64px); font-weight: 900; font-style: italic; color: #ffd166; text-shadow: 0 4px 18px #ff2a85; margin-bottom: 22px; }
-  .cars { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 740px; padding: 0 16px; margin-bottom: 24px; }
-  .car-btn { background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.25); color: #fff; padding: 11px 16px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
-  .car-btn.active { background: linear-gradient(135deg, #ff2a85, #ff7b00); border-color: #ffd166; }
-  #resume-btn { background: linear-gradient(135deg, #00f5d4, #00bbf9); color: #071018; border: none; padding: 14px 48px; font-size: 18px; font-weight: 900; letter-spacing: 2px; border-radius: 14px; cursor: pointer; }
-  .ctrl-info { margin-top: 16px; font-size: 13px; color: #cbd5e1; }
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;touch-action:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#07060c;font-family:Arial,sans-serif;color:#fff}
+canvas#g{position:fixed;inset:0;width:100%;height:100%;display:block}
+#intro{position:fixed;inset:0;z-index:50;background:radial-gradient(circle,#1b0b2e,#050308);display:flex;flex-direction:column;align-items:center;justify-content:center;animation:fadeAll 2.3s forwards;pointer-events:none}
+@keyframes fadeAll{0%,80%{opacity:1}100%{opacity:0;visibility:hidden}}
+#step1{display:flex;flex-direction:column;align-items:center;animation:s1 1.2s forwards}
+@keyframes s1{0%{transform:scale(.7);opacity:0}25%,75%{transform:scale(1);opacity:1}100%{transform:scale(1.15);opacity:0;display:none}}
+.logo{width:96px;height:96px;border-radius:22px;background:linear-gradient(135deg,#ffbe0b,#fb5607);border:4px solid #fff;box-shadow:0 0 30px #ffbe0b;display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:12px}
+.logo b{font-size:58px;font-style:italic;color:#140824;transform:translateX(-3px)}
+.logo span{position:absolute;right:12px;bottom:12px;font-size:24px}
+.dname{font-size:38px;font-weight:900;letter-spacing:5px;text-shadow:0 3px 0 #b5179e,0 0 20px #ff2a85}
+.dsub{font-size:13px;letter-spacing:7px;color:#00f5d4;font-weight:800;margin-top:4px}
+#step2{position:absolute;display:flex;flex-direction:column;align-items:center;opacity:0;animation:s2 1.2s 1.1s forwards}
+@keyframes s2{0%{opacity:0;transform:scale(.95)}20%{opacity:1;transform:scale(1)}55%{transform:scale(1)}72%{transform:scale(.92)}100%{opacity:0}}
+.ftitle{font-size:52px;font-weight:900;font-style:italic;color:#ffd166;text-shadow:0 4px 16px #ff2a85;margin-bottom:20px}
+.fbtn{background:linear-gradient(135deg,#00f5d4,#00bbf9);color:#071018;padding:14px 48px;font-size:20px;font-weight:900;letter-spacing:3px;border-radius:14px;box-shadow:0 0 30px #00f5d4}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+#mwrap{position:absolute;top:12px;left:12px;width:130px;height:130px;border-radius:16px;overflow:hidden;border:3px solid #ff2a85;background:#141a22}
+#m{width:100%;height:100%;display:block}
+#tr{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:auto}
+.card{background:rgba(15,20,28,.85);border:1px solid rgba(255,255,255,.2);padding:8px 14px;border-radius:12px;font-weight:700;font-size:14px}
+#spd{font-size:24px;font-weight:900;color:#00f5d4}
+#nb{width:120px;height:8px;background:rgba(255,255,255,.15);border-radius:5px;overflow:hidden;margin-top:4px}
+#nf{width:100%;height:100%;background:linear-gradient(90deg,#ff2a85,#00f5d4)}
+#gbtn{background:linear-gradient(135deg,#ff2a85,#ff8a00);color:#fff;border:none;padding:8px 14px;border-radius:10px;font-weight:800;font-size:13px;cursor:pointer}
+.pl{position:absolute;bottom:18px;left:18px;display:flex;gap:10px;pointer-events:auto}
+.pr{position:absolute;bottom:18px;right:18px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:auto}
+.row{display:flex;gap:10px}
+.btn{width:60px;height:60px;border-radius:14px;background:rgba(20,26,36,.65);border:2px solid rgba(255,255,255,.25);color:#fff;font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.btn.on{background:rgba(255,255,255,.35);border-color:#fff}
+#bn{width:130px;height:42px;font-size:14px;background:rgba(255,42,133,.35);border-color:#ff2a85}
+#modal{position:fixed;inset:0;z-index:30;background:rgba(9,8,18,.92);display:none;flex-direction:column;align-items:center;justify-content:center}
+.cars{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:700px;padding:0 16px;margin:20px 0}
+.cbtn{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);color:#fff;padding:10px 15px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer}
+.cbtn.act{background:linear-gradient(135deg,#ff2a85,#ff7b00);border-color:#ffd166}
+#rbtn{background:linear-gradient(135deg,#00f5d4,#00bbf9);color:#071018;border:none;padding:13px 44px;font-size:18px;font-weight:900;border-radius:14px;cursor:pointer}
 </style>
 </head>
 <body>
-
-<canvas id="game"></canvas>
-
-<div id="fake-start">
-  <div class="fake-studio">DEXI GAMES PRESENTS</div>
-  <div class="fake-title">SPEED DRIVE</div>
-  <div class="fake-btn">СТАРТ</div>
+<canvas id="g"></canvas>
+<div id="intro">
+  <div id="step1"><div class="logo"><b>D</b><span>★</span></div><div class="dname">DEXI GAMES</div><div class="dsub">PRESENTS</div></div>
+  <div id="step2"><div class="dsub" style="margin-bottom:8px">DEXI GAMES</div><div class="ftitle">SPEED DRIVE</div><div class="fbtn">СТАРТ</div></div>
 </div>
-
 <div id="hud">
-  <div id="mini-wrap"><canvas id="mini" width="140" height="140"></canvas></div>
-  <div id="top-right">
-    <div class="card">
-      <div><span id="spd">0</span> км/ч</div>
-      <div id="nitro-box"><div id="nitro-fill"></div></div>
-    </div>
-    <button id="garage-btn">Сменить авто</button>
+  <div id="mwrap"><canvas id="m" width="130" height="130"></canvas></div>
+  <div id="tr">
+    <div class="card"><div><span id="spd">0</span> км/ч</div><div id="nb"><div id="nf"></div></div></div>
+    <button id="gbtn">Авто</button>
   </div>
-  <div class="pad-l">
-    <div class="btn" id="b-left">◀</div>
-    <div class="btn" id="b-right">▶</div>
-  </div>
-  <div class="pad-r">
-    <div class="btn" id="b-nitro">NITRO</div>
-    <div class="row">
-      <div class="btn" id="b-brake">▼</div>
-      <div class="btn" id="b-gas">▲</div>
-    </div>
-  </div>
+  <div class="pl"><div class="btn" id="bl">◀</div><div class="btn" id="br">▶</div></div>
+  <div class="pr"><div class="btn" id="bn">NITRO</div><div class="row"><div class="btn" id="bb">▼</div><div class="btn" id="bg">▲</div></div></div>
 </div>
-
-<div id="garage-modal">
-  <div class="studio">DEXI GAMES</div>
-  <div class="title">ВЫБОР АВТО</div>
+<div id="modal">
+  <div class="dsub">DEXI GAMES</div>
+  <div class="ftitle" style="margin-bottom:8px">ВЫБОР АВТО</div>
   <div class="cars">
-    <button class="car-btn active" data-car="lambo">Lamborghini</button>
-    <button class="car-btn" data-car="bugatti">Bugatti</button>
-    <button class="car-btn" data-car="tesla">Tesla</button>
-    <button class="car-btn" data-car="sportage">Kia Sportage 3</button>
-    <button class="car-btn" data-car="lada">Lada</button>
+    <button class="cbtn act" data-c="lambo">Lamborghini</button>
+    <button class="cbtn" data-c="bugatti">Bugatti</button>
+    <button class="cbtn" data-c="tesla">Tesla</button>
+    <button class="cbtn" data-c="sportage">Kia Sportage 3</button>
+    <button class="cbtn" data-c="lada">Lada</button>
   </div>
-  <button id="resume-btn">ПРОДОЛЖИТЬ</button>
-  <div class="ctrl-info">ПК: W A S D или Стрелки — вождение • Shift / Пробел — Нитро</div>
+  <button id="rbtn">ИГРАТЬ</button>
 </div>
-
 <script>
-window.addEventListener('DOMContentLoaded', function () {
-  var CARS = {
-    lambo:    { color: '#ffd000', side: '#ca8a04', roof: '#18181b', maxSpeed: 94,  accel: 50, turn: 2.6, w: 2.1,  h: 1.15, l: 4.5 },
-    bugatti:  { color: '#2563eb', side: '#1d4ed8', roof: '#0f172a', maxSpeed: 102, accel: 54, turn: 2.5, w: 2.15, h: 1.20, l: 4.6 },
-    tesla:    { color: '#ef4444', side: '#b91c1c', roof: '#1e293b', maxSpeed: 84,  accel: 58, turn: 2.7, w: 2.05, h: 1.35, l: 4.6 },
-    sportage: { color: '#784b2a', side: '#54331b', roof: '#3b2312', maxSpeed: 74,  accel: 42, turn: 2.4, w: 2.15, h: 1.65, l: 4.5 },
-    lada:     { color: '#f8fafc', side: '#cbd5e1', roof: '#94a3b8', maxSpeed: 64,  accel: 36, turn: 2.5, w: 1.85, h: 1.45, l: 4.2 }
-  };
+var CARS={
+  lambo:{c:'#ffd000',s:'#ca8a04',r:'#18181b',ms:94,ac:50,tn:2.6,w:2.1,h:1.15,l:4.5},
+  bugatti:{c:'#2563eb',s:'#1d4ed8',r:'#0f172a',ms:102,ac:54,tn:2.5,w:2.15,h:1.2,l:4.6},
+  tesla:{c:'#ef4444',s:'#b91c1c',r:'#1e293b',ms:84,ac:58,tn:2.7,w:2.05,h:1.35,l:4.6},
+  sportage:{c:'#784b2a',s:'#54331b',r:'#3b2312',ms:74,ac:42,tn:2.4,w:2.15,h:1.65,l:4.5},
+  lada:{c:'#f8fafc',s:'#cbd5e1',r:'#94a3b8',ms:64,ac:36,tn:2.5,w:1.85,h:1.45,l:4.2}
+};
+var cur='lambo',paused=false,cv=document.getElementById('g'),cx=cv.getContext('2d'),mc=document.getElementById('m'),mx=mc.getContext('2d');
+function rsz(){cv.width=innerWidth;cv.height=innerHeight}addEventListener('resize',rsz);rsz();
 
-  var curCar = 'lambo', paused = false;
-  var canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
-  var mini = document.getElementById('mini'), mCtx = mini.getContext('2d');
+var W=3160,H=W/2,roads=new Array(-1200,-800,-400,0,400,800,1200),blds=new Array(),traf=new Array();
+var bp=new Array({t:'#ec4899',s:'#831843'},{t:'#6366f1',s:'#312e81'},{t:'#06b6d4',s:'#164e63'},{t:'#f59e0b',s:'#78350f'});
+for(var i=0;i<150;i++){
+  var bx=(Math.random()-.5)*(W-160),bz=(Math.random()-.5)*(W-160),bad=false;
+  for(var r=0;r<roads.length;r++)if(Math.abs(bx-roads[r])<34||Math.abs(bz-roads[r])<34)bad=true;
+  if(bad||(Math.abs(bx)<55&&Math.abs(bz)<55))continue;
+  var p=bp[i%4];blds.push({x:bx,z:bz,w:20+Math.random()*22,d:20+Math.random()*22,h:18+Math.random()*52,t:p.t,s:p.s});
+}
+var ramps=new Array({x:0,z:90},{x:0,z:260},{x:220,z:0},{x:-220,z:0},{x:400,z:320},{x:-400,z:-320});
+var tp=new Array({t:'#f8fafc',s:'#cbd5e1'},{t:'#ef4444',s:'#b91c1c'},{t:'#3b82f6',s:'#1d4ed8'},{t:'#eab308',s:'#a16207'});
+for(var t=0;t<22;t++){
+  var az=t%2===0,rc=roads[t%roads.length],dr=t%4<2?1:-1,p=tp[t%4];
+  traf.push({x:az?rc+dr*4.5:(Math.random()-.5)*2400,z:az?(Math.random()-.5)*2400:rc+dr*4.5,az:az,dr:dr,sp:18+Math.random()*12,t:p.t,s:p.s});
+}
 
-  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-  window.addEventListener('resize', resize);
-  resize();
+var st={x:0,y:0,z:0,vy:0,sp:0,an:0,nt:100},inp={l:0,r:0,g:0,b:0,n:0};
+addEventListener('keydown',function(e){
+  if(e.code==='ArrowLeft'||e.code==='KeyA')inp.l=1;if(e.code==='ArrowRight'||e.code==='KeyD')inp.r=1;
+  if(e.code==='ArrowUp'||e.code==='KeyW')inp.g=1;if(e.code==='ArrowDown'||e.code==='KeyS')inp.b=1;
+  if(e.code==='ShiftLeft'||e.code==='Space')inp.n=1;
+});
+addEventListener('keyup',function(e){
+  if(e.code==='ArrowLeft'||e.code==='KeyA')inp.l=0;if(e.code==='ArrowRight'||e.code==='KeyD')inp.r=0;
+  if(e.code==='ArrowUp'||e.code==='KeyW')inp.g=0;if(e.code==='ArrowDown'||e.code==='KeyS')inp.b=0;
+  if(e.code==='ShiftLeft'||e.code==='Space')inp.n=0;
+});
+function pad(id,k){
+  var el=document.getElementById(id),on=function(e){e.preventDefault();inp[k]=1;el.classList.add('on')},off=function(e){e.preventDefault();inp[k]=0;el.classList.remove('on')};
+  el.addEventListener('touchstart',on,{passive:false});el.addEventListener('touchend',off,{passive:false});el.addEventListener('mousedown',on);addEventListener('mouseup',off);
+}
+pad('bl','l');pad('br','r');pad('bg','g');pad('bb','b');pad('bn','n');
 
-  var ac = null, engOsc = null;
-  function unlockAudio() {
-    try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!ac) ac = new AC();
-      if (ac.state === 'suspended') ac.resume();
-      if (!engOsc) {
-        engOsc = ac.createOscillator();
-        var eg = ac.createGain();
-        engOsc.type = 'triangle'; engOsc.frequency.value = 48; eg.gain.value = 0.035;
-        engOsc.connect(eg); eg.connect(ac.destination); engOsc.start();
-      }
-    } catch (e) {}
-  }
-  window.addEventListener('keydown', unlockAudio, { once: true });
-  window.addEventListener('mousedown', unlockAudio, { once: true });
-  window.addEventListener('touchstart', unlockAudio, { once: true });
+var md=document.getElementById('modal'),cbs=document.querySelectorAll('.cbtn');
+for(var c=0;c<cbs.length;c++)(function(b){b.onclick=function(){for(var k=0;k<cbs.length;k++)cbs[k].classList.remove('act');b.classList.add('act');cur=b.getAttribute('data-c')}})(cbs[c]);
+document.getElementById('gbtn').onclick=function(){paused=true;md.style.display='flex'};
+document.getElementById('rbtn').onclick=function(){paused=false;md.style.display='none'};
 
-  var WORLD = 3160, HALF = WORLD / 2;
-  var roads = new Array(-1200, -800, -400, 0, 400, 800, 1200);
-  var buildings = new Array();
-  var bPal = new Array({ top: '#ec4899', side: '#831843' }, { top: '#6366f1', side: '#312e81' }, { top: '#06b6d4', side: '#164e63' }, { top: '#f59e0b', side: '#78350f' });
-
-  for (var i = 0; i < 160; i++) {
-    var bx = (Math.random() - 0.5) * (WORLD - 160), bz = (Math.random() - 0.5) * (WORLD - 160), bad = false;
-    for (var r = 0; r < roads.length; r++) { if (Math.abs(bx - roads[r]) < 34 || Math.abs(bz - roads[r]) < 34) { bad = true; break; } }
-    if (bad || (Math.abs(bx) < 55 && Math.abs(bz) < 55)) continue;
-    var p = bPal[i % bPal.length];
-    buildings.push({ x: bx, z: bz, w: 20 + Math.random() * 24, d: 20 + Math.random() * 24, h: 18 + Math.random() * 55, top: p.top, side: p.side });
-  }
-
-  var ramps = new Array({ x: 0, z: 90 }, { x: 0, z: 260 }, { x: 220, z: 0 }, { x: -220, z: 0 }, { x: 400, z: 320 }, { x: -400, z: -320 }, { x: 800, z: -180 }, { x: -800, z: 180 });
-  var traffic = new Array();
-  var tPal = new Array({ top: '#f8fafc', side: '#cbd5e1' }, { top: '#ef4444', side: '#b91c1c' }, { top: '#3b82f6', side: '#1d4ed8' }, { top: '#eab308', side: '#a16207' });
-  for (var t = 0; t < 24; t++) {
-    var az = t % 2 === 0, rc = roads[t % roads.length], dr = t % 4 < 2 ? 1 : -1, tp = tPal[t % tPal.length];
-    traffic.push({ x: az ? rc + dr * 4.5 : (Math.random() - 0.5) * 2400, z: az ? (Math.random() - 0.5) * 2400 : rc + dr * 4.5, az: az, dr: dr, spd: 18 + Math.random() * 12, top: tp.top, side: tp.side });
-  }
-
-  var st = { x: 0, y: 0, z: 0, vy: 0, spd: 0, ang: 0, nitro: 100 };
-  var inp = { l: false, r: false, g: false, b: false, n: false };
-
-  window.addEventListener('keydown', function (e) {
+function prj(wx,wy,wz,cx0,cy0,cz0,ca,fov){
+  var dx=wx-cx0,dy=wy-cy0,dz=wz-cz0,s=Math.sin(-ca),co=Math.cos(-ca),rx=dx*co-dz*s,rz=dx*s+dz*co;
+  if(rz<=.5)return null;var sc=fov/rz;return{x:cv.width/2+rx*sc,y:cv.height/2-dy*sc};
+}
+function qd(p1,p2,p3,p4,fl){
+  if(!p1||!p2||!p3||!p4)return;cx.beginPath();cx.moveTo(p1.x,p1.y);cx.lineTo(p2.x,p2.y);cx.lineTo(p3.x,p3.y);cx.lineTo(p4.x,p4.y);cx.closePath();cx.fillStyle=fl;cx.fill();
+}
+function bx3(x,y,z,w,h,d,an,ct,cs,cx0,cy0,cz0,ca,fov){
+  var hw=w/2,hd=d/2,s=Math.sin(an),co=Math.cos(an);
+  var x1=x-hw*co+hd*s,z1=z-hw*s-hd*co,x2=x+hw*co+hd*s,z2=z+hw*s-hd*co,x3=x+hw*co-hd*s,z3=z+hw*s+hd*co,x4=x-hw*co-hd*s,z4=z-hw*s+hd*co;
+  var b1=prj(x1,y,z1,cx0,cy0,cz0,ca,fov),b2=prj(x2,y,z2,cx0,cy0,cz0,ca,fov),b3=prj(x3,y,z3,cx0,cy0,cz0,ca,fov),b4=prj(x4,y,z4,cx0,cy0,cz0,ca,fov);
