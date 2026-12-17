@@ -8,16 +8,13 @@
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;font-family:'Arial Black',Impact,sans-serif}
 html,body{width:100%;height:100%;overflow:hidden;background:#000}
 
-/* 1. ЗАСТАВКА Dexi Games БЕЗ ФОНА (5 СЕКУНД) */
-#intro{position:fixed;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .9s ease;padding:20px}
-.siren{position:absolute;inset:0;background:radial-gradient(circle at 25% 50%,rgba(255,20,40,.45),transparent 55%),radial-gradient(circle at 75% 50%,rgba(0,120,255,.45),transparent 55%);animation:fl .6s infinite alternate;pointer-events:none}
+#intro{position:fixed;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .9s ease}
+.siren{position:absolute;inset:0;background:radial-gradient(circle at 25% 50%,rgba(255,20,40,.45),transparent 55%),radial-gradient(circle at 75% 50%,rgba(0,120,255,.45),transparent 55%);animation:fl .6s infinite alternate}
 @keyframes fl{0%{opacity:.15}100%{opacity:.85}}
-
 .dexi-text{position:relative;z-index:2;font-size:clamp(42px,10vw,105px);font-weight:900;text-align:center;letter-spacing:2px;background:linear-gradient(90deg,#ff2a5f,#ff9900,#a855f7,#00c4ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 26px rgba(168,85,247,.75));animation:dexiAnim 5s cubic-bezier(.16,1,.3,1) forwards}
-@keyframes dexiAnim{0%{transform:scale(.75);opacity:0;letter-spacing:10px}20%{transform:scale(1);opacity:1;letter-spacing:2px}85%{transform:scale(1.04);opacity:1}100%{transform:scale(1.1);opacity:1}}
+@keyframes dexiAnim{0%{transform:scale(.75);opacity:0;letter-spacing:10px}20%{transform:scale(1);opacity:1;letter-spacing:2px}100%{transform:scale(1.08);opacity:1}}
 
-/* 2. ГЛАВНОЕ МЕНЮ ПОВЕРХ ПРОЛЕТА СКВОЗЬ ВЫСОТКИ */
-#menu{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;justify-content:space-between;padding:22px 32px;background:rgba(15,45,95,.25);backdrop-filter:blur(2px);transition:opacity .8s ease}
+#menu{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;justify-content:space-between;padding:22px 32px;background:rgba(15,45,95,.25);transition:opacity .8s ease}
 .top{display:flex;justify-content:space-between;align-items:flex-start}
 .logo{background:#00c4ff;padding:12px 24px;box-shadow:0 8px 24px rgba(0,0,0,.35);border-radius:3px}
 .logo div{font-size:clamp(30px,5vw,50px);color:#16181d;line-height:.95;font-weight:900}
@@ -28,7 +25,6 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
 .mbtn.off{background:#87cedc;color:#293840;box-shadow:0 4px 0 #5e9aa6;opacity:.88}
 .note{text-align:center;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.85);font-family:Arial,sans-serif;font-weight:800;font-size:clamp(13px,1.8vw,18px);line-height:1.25}
 
-/* ОКНА НАСТРОЕК И ПАУЗЫ */
 .modal{position:fixed;inset:0;z-index:95;background:rgba(5,15,30,.85);display:none;align-items:center;justify-content:center;padding:20px}
 .card{background:#0f2544;border:3px solid #00c4ff;border-radius:16px;padding:22px;width:100%;max-width:440px;color:#fff}
 .card h2{color:#00c4ff;margin-bottom:16px;text-align:center}
@@ -36,7 +32,6 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
 .row select,.row button,.cbtn{background:#00b4ff;color:#000;border:none;padding:9px 14px;border-radius:8px;font-weight:900;cursor:pointer}
 .cbtn{width:100%;margin-top:8px;font-size:17px}
 
-/* 3. ИГРОВОЙ HUD */
 #hud{position:fixed;inset:0;z-index:50;display:none;pointer-events:none}
 #mmap{position:absolute;top:16px;left:16px;width:150px;height:135px;border-radius:24px;border:4px solid #1e232a;background:#8a929a;overflow:hidden}
 #spd{position:absolute;top:160px;left:22px;background:rgba(15,18,24,.8);color:#fff;padding:5px 12px;border-radius:10px;font-family:Arial,sans-serif;font-size:13px;font-weight:800}
@@ -50,7 +45,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
 #bnitro.on{background:linear-gradient(135deg,#ff5500,#ffaa00)}
 </style>
 </head>
-<body>
+<body onload="startApp()">
 
 <div id="intro">
   <div class="siren"></div>
@@ -117,108 +112,109 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
 </div>
 
 <script>
-const intro = document.getElementById('intro');
-const menu = document.getElementById('menu');
-const hud = document.getElementById('hud');
-const setModal = document.getElementById('setModal');
-const pauseModal = document.getElementById('pauseModal');
-const btnCont = document.getElementById('btnCont');
+function startApp(){
+  const intro = document.getElementById('intro');
+  const menu = document.getElementById('menu');
+  const hud = document.getElementById('hud');
+  const setModal = document.getElementById('setModal');
+  const pauseModal = document.getElementById('pauseModal');
+  const btnCont = document.getElementById('btnCont');
 
-let state = 'INTRO';
-let flyStart = 0;
-let soundOn = true;
-let audioCtx = null, engOsc = null;
-let carType = 'lambo';
-const car = {x:0, y:0, z:0, vy:0, ang:0, spd:0};
-const ctrl = {l:false, r:false, g:false, b:false, n:false};
+  let state = 'INTRO';
+  let flyStart = 0;
+  let soundOn = true;
+  let audioCtx = null, engOsc = null;
+  let carType = 'lambo';
+  const car = {x:0, y:0, z:0, vy:0, ang:0, spd:0};
+  const ctrl = {l:false, r:false, g:false, b:false, n:false};
 
-setTimeout(function(){
-  intro.style.opacity = '0';
-  state = 'FLY';
-  flyStart = performance.now();
   setTimeout(function(){
-    intro.style.display = 'none';
-    menu.style.display = 'flex';
-    menu.style.opacity = '0';
-    requestAnimationFrame(function(){ menu.style.opacity = '1'; });
-    state = 'MENU';
-  }, 850);
-}, 5000);
+    intro.style.opacity = '0';
+    state = 'FLY';
+    flyStart = performance.now();
+    setTimeout(function(){
+      intro.style.display = 'none';
+      menu.style.display = 'flex';
+      menu.style.opacity = '0';
+      requestAnimationFrame(function(){ menu.style.opacity = '1'; });
+      state = 'MENU';
+    }, 850);
+  }, 5000);
 
-function checkSave(){
-  if(localStorage.getItem('sd_save')) btnCont.classList.remove('off');
-}
-checkSave();
-
-function save(){
-  localStorage.setItem('sd_save', JSON.stringify({x:car.x, z:car.z, ang:car.ang, carType:carType}));
-  checkSave();
-}
-
-function startAudio(){
-  if(!soundOn) return;
-  try{
-    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==='suspended') audioCtx.resume();
-    if(!engOsc){
-      engOsc = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      engOsc.type = 'sawtooth';
-      engOsc.frequency.value = 50;
-      g.gain.value = 0.035;
-      engOsc.connect(g); g.connect(audioCtx.destination);
-      engOsc.start();
-    }
-  }catch(e){}
-}
-function stopAudio(){
-  if(engOsc){ try{engOsc.stop();}catch(e){} engOsc=null; }
-}
-
-document.getElementById('sndBtn').onclick = function(){
-  soundOn = !soundOn;
-  this.textContent = soundOn ? 'Вкл 🔊' : 'Выкл 🔇';
-  if(!soundOn) stopAudio(); else if(state==='PLAY') startAudio();
-};
-
-function launchGame(){
-  menu.style.display = 'none';
-  pauseModal.style.display = 'none';
-  hud.style.display = 'block';
-  state = 'PLAY';
-  startAudio();
-}
-
-document.getElementById('btnNew').onclick = function(){
-  car.x=0; car.z=0; car.ang=0; car.spd=0;
-  save(); launchGame();
-};
-btnCont.onclick = function(){
-  const s = localStorage.getItem('sd_save');
-  if(!s) return;
-  const d = JSON.parse(s);
-  car.x=d.x||0; car.z=d.z||0; car.ang=d.ang||0; car.spd=0;
-  if(d.carType){
-    carType=d.carType;
-    document.getElementById('carSel').value=carType;
+  function checkSave(){
+    if(localStorage.getItem('sd_save')) btnCont.classList.remove('off');
   }
-  launchGame();
-};
+  checkSave();
 
-let fromPause = false;
-document.getElementById('btnSet').onclick = function(){ fromPause=false; setModal.style.display='flex'; };
-document.getElementById('pSetBtn').onclick = function(){ fromPause=true; pauseModal.style.display='none'; setModal.style.display='flex'; };
-document.getElementById('closeSet').onclick = function(){
-  setModal.style.display='none';
-  if(fromPause) pauseModal.style.display='flex';
-};
-document.getElementById('carSel').onchange = function(){ carType = this.value; };
+  function save(){
+    localStorage.setItem('sd_save', JSON.stringify({x:car.x, z:car.z, ang:car.ang, carType:carType}));
+    checkSave();
+  }
 
-document.getElementById('pbtn').onclick = function(){
-  if(state!=='PLAY') return;
-  state='PAUSE'; save(); stopAudio(); pauseModal.style.display='flex';
-};
-document.getElementById('resBtn').onclick = function(){
-  pauseModal.style.display='none'; state='PLAY'; startAudio();
-};
-document.getElementById('exitBtn').onclick = function(){
+  function startAudio(){
+    if(!soundOn) return;
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==='suspended') audioCtx.resume();
+      if(!engOsc){
+        engOsc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        engOsc.type = 'sawtooth';
+        engOsc.frequency.value = 50;
+        g.gain.value = 0.035;
+        engOsc.connect(g); g.connect(audioCtx.destination);
+        engOsc.start();
+      }
+    }catch(e){}
+  }
+  function stopAudio(){
+    if(engOsc){ try{engOsc.stop();}catch(e){} engOsc=null; }
+  }
+
+  document.getElementById('sndBtn').onclick = function(){
+    soundOn = !soundOn;
+    this.textContent = soundOn ? 'Вкл 🔊' : 'Выкл 🔇';
+    if(!soundOn) stopAudio(); else if(state==='PLAY') startAudio();
+  };
+
+  function launchGame(){
+    menu.style.display = 'none';
+    pauseModal.style.display = 'none';
+    hud.style.display = 'block';
+    state = 'PLAY';
+    startAudio();
+  }
+
+  document.getElementById('btnNew').onclick = function(){
+    car.x=0; car.z=0; car.ang=0; car.spd=0;
+    save(); launchGame();
+  };
+  btnCont.onclick = function(){
+    const s = localStorage.getItem('sd_save');
+    if(!s) return;
+    const d = JSON.parse(s);
+    car.x=d.x||0; car.z=d.z||0; car.ang=d.ang||0; car.spd=0;
+    if(d.carType){
+      carType=d.carType;
+      document.getElementById('carSel').value=carType;
+    }
+    launchGame();
+  };
+
+  let fromPause = false;
+  document.getElementById('btnSet').onclick = function(){ fromPause=false; setModal.style.display='flex'; };
+  document.getElementById('pSetBtn').onclick = function(){ fromPause=true; pauseModal.style.display='none'; setModal.style.display='flex'; };
+  document.getElementById('closeSet').onclick = function(){
+    setModal.style.display='none';
+    if(fromPause) pauseModal.style.display='flex';
+  };
+  document.getElementById('carSel').onchange = function(){ carType = this.value; };
+
+  document.getElementById('pbtn').onclick = function(){
+    if(state!=='PLAY') return;
+    state='PAUSE'; save(); stopAudio(); pauseModal.style.display='flex';
+  };
+  document.getElementById('resBtn').onclick = function(){
+    pauseModal.style.display='none'; state='PLAY'; startAudio();
+  };
+  document.getElementById('exitBtn').onclick = function(){
