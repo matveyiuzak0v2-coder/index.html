@@ -9,15 +9,15 @@
 html,body{width:100%;height:100%;overflow:hidden;background:#000}
 
 /* 1. ЗАСТАВКА Dexi Games БЕЗ ФОНА (5 СЕКУНД) */
-#intro{position:fixed;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity 1s ease;padding:20px}
-.siren{position:absolute;inset:0;background:radial-gradient(circle at 25% 50%,rgba(255,20,40,.42),transparent 55%),radial-gradient(circle at 75% 50%,rgba(0,120,255,.42),transparent 55%);animation:fl .65s infinite alternate;pointer-events:none}
+#intro{position:fixed;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .9s ease;padding:20px}
+.siren{position:absolute;inset:0;background:radial-gradient(circle at 25% 50%,rgba(255,20,40,.45),transparent 55%),radial-gradient(circle at 75% 50%,rgba(0,120,255,.45),transparent 55%);animation:fl .6s infinite alternate;pointer-events:none}
 @keyframes fl{0%{opacity:.15}100%{opacity:.85}}
 
 .dexi-text{position:relative;z-index:2;font-size:clamp(42px,10vw,105px);font-weight:900;text-align:center;letter-spacing:2px;background:linear-gradient(90deg,#ff2a5f,#ff9900,#a855f7,#00c4ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 26px rgba(168,85,247,.75));animation:dexiAnim 5s cubic-bezier(.16,1,.3,1) forwards}
 @keyframes dexiAnim{0%{transform:scale(.75);opacity:0;letter-spacing:10px}20%{transform:scale(1);opacity:1;letter-spacing:2px}85%{transform:scale(1.04);opacity:1}100%{transform:scale(1.1);opacity:1}}
 
 /* 2. ГЛАВНОЕ МЕНЮ ПОВЕРХ ПРОЛЕТА СКВОЗЬ ВЫСОТКИ */
-#menu{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;justify-content:space-between;padding:22px 32px;background:rgba(15,45,95,.28);backdrop-filter:blur(2px);transition:opacity .8s ease}
+#menu{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;justify-content:space-between;padding:22px 32px;background:rgba(15,45,95,.25);backdrop-filter:blur(2px);transition:opacity .8s ease}
 .top{display:flex;justify-content:space-between;align-items:flex-start}
 .logo{background:#00c4ff;padding:12px 24px;box-shadow:0 8px 24px rgba(0,0,0,.35);border-radius:3px}
 .logo div{font-size:clamp(30px,5vw,50px);color:#16181d;line-height:.95;font-weight:900}
@@ -125,27 +125,25 @@ const pauseModal = document.getElementById('pauseModal');
 const btnCont = document.getElementById('btnCont');
 
 let state = 'INTRO';
-let flyStartTime = 0;
+let flyStart = 0;
 let soundOn = true;
 let audioCtx = null, engOsc = null;
 let carType = 'lambo';
 const car = {x:0, y:0, z:0, vy:0, ang:0, spd:0};
 const ctrl = {l:false, r:false, g:false, b:false, n:false};
 
-function startFlyThrough(){
-  if(state !== 'INTRO') return;
+setTimeout(function(){
   intro.style.opacity = '0';
   state = 'FLY';
-  flyStartTime = performance.now();
+  flyStart = performance.now();
   setTimeout(function(){
     intro.style.display = 'none';
     menu.style.display = 'flex';
     menu.style.opacity = '0';
     requestAnimationFrame(function(){ menu.style.opacity = '1'; });
     state = 'MENU';
-  }, 950);
-}
-setTimeout(startFlyThrough, 5000);
+  }, 850);
+}, 5000);
 
 function checkSave(){
   if(localStorage.getItem('sd_save')) btnCont.classList.remove('off');
@@ -203,7 +201,6 @@ btnCont.onclick = function(){
   if(d.carType){
     carType=d.carType;
     document.getElementById('carSel').value=carType;
-    if(window.rebuildCar) window.rebuildCar(carType);
   }
   launchGame();
 };
@@ -215,12 +212,13 @@ document.getElementById('closeSet').onclick = function(){
   setModal.style.display='none';
   if(fromPause) pauseModal.style.display='flex';
 };
-document.getElementById('carSel').onchange = function(){
-  carType = this.value;
-  if(window.rebuildCar) window.rebuildCar(carType);
-};
+document.getElementById('carSel').onchange = function(){ carType = this.value; };
 
 document.getElementById('pbtn').onclick = function(){
   if(state!=='PLAY') return;
   state='PAUSE'; save(); stopAudio(); pauseModal.style.display='flex';
 };
+document.getElementById('resBtn').onclick = function(){
+  pauseModal.style.display='none'; state='PLAY'; startAudio();
+};
+document.getElementById('exitBtn').onclick = function(){
